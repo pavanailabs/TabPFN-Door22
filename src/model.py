@@ -1,8 +1,9 @@
 """nanoTabPFN: a transformer over the cells of a table.
 
-Architecture from github.com/automl/nanoTabPFN (Apache-2.0, Pfefferle et al. 2025) with the
-sizes and the label code of the Prior Labs lesson: +1 and -1 for the two known kinds, 0 for
-"please predict". The only addition is a third output, "neither".
+Architecture from github.com/automl/nanoTabPFN (Apache-2.0, Pfefferle et al. 2025). Width, heads
+and label code (+1 and -1 for the two known kinds, 0 for "please predict") are those of the larger
+model in the Prior Labs lesson, with three layers instead of four. The only addition is a third
+output, "neither".
 """
 
 import torch

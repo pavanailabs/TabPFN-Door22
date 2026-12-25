@@ -4,4 +4,5 @@ data/
 weights/course/
 __pycache__/
 .ipynb_checkpoints/
-weights/extra/
+weights/extra/*
+!weights/extra/*-slices-0.pt

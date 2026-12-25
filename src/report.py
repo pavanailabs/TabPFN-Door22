@@ -1,0 +1,190 @@
+"""Write results/report.md from the saved answers and check the six expectations of TEST_PLAN.md.
+
+    python src/report.py [test|development]
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from measure import ANSWERS, RIVALS, UNSURE, arm, best_cutoff, by_table, every_method, interval, measures, softmax
+
+COLUMNS = {"auroc": "AUROC, newcomers", "right": "right answers", "certainty": "how sure, on average",
+           "known_right": "right on known kinds", "false_alarm": "false alarms", "caught": "newcomers caught",
+           "sure_and_wrong": "newcomers, sure and wrong"}
+NAMES = {"neither": "**neither**", "baseline-unsure": 'baseline, "neither" when in doubt', "baseline-third": "baseline, its third output",
+         "baseline-slices": "baseline, cookbook's kind of table", "neither-slices": "neither, cookbook's kind of table",
+         "cookbook": "the cookbook's own model, its doubt", "cookbook-third": "the cookbook's own model, its third output"}
+BIG, TOLD = "TabPFN-4", "TabPFN-4 with 40 made-up strangers"
+
+
+def percent(v):
+    return "" if np.isnan(v) else f"{100 * v:.1f}%"
+
+
+def table(frame):
+    lines = ["| | " + " | ".join(COLUMNS.values()) + " |", "|---|" + "---:|" * len(COLUMNS)]
+    for name, row in frame.iterrows():
+        cells = [f"{row[c]:.3f}" if c == "auroc" else percent(row[c]) for c in COLUMNS]
+        lines.append(f"| {NAMES.get(name, name)} | " + " | ".join(cells) + " |")
+    return lines
+
+
+def average(d, methods):
+    """Tasks within a table first, then the tables."""
+    m = d.groupby(["method", "table"])[list(COLUMNS)].mean().groupby("method").mean()
+    return m.loc[[k for k in methods if k in m.index]]
+
+
+def gain(d, value, a="neither", b="baseline"):
+    t = by_table(d, value)
+    return interval(t[a] - t[b])
+
+
+def said(g, points=False):
+    scale, digits = (100, 1) if points else (1, 3)
+    return "{:+.{d}f} [{:+.{d}f}, {:+.{d}f}]".format(*(scale * v for v in g), d=digits)
+
+
+def verdict(held, almost=None):
+    return "**As expected.**" if held else f"**{almost}**" if almost else "**Not as expected.**"
+
+
+def expectations(d, big):
+    """One line per expectation, and the numbers behind them."""
+    t, lines, n = by_table(d, "auroc"), [], {}
+
+    n["gain"], n["ahead"] = gain(d, "auroc"), int((t.neither > t.baseline).sum())
+    seeds = d[d.method.isin(["baseline", "neither"])].groupby(["method", "run", "table"]).auroc.mean().groupby(["method", "run"]).mean()
+    lines.append(f"1. AUROC of newcomers: {said(n['gain'])}, ahead on {n['ahead']} of {len(t)} tables. "
+                 + "; ".join(f"{a} {seeds[a].min():.3f} to {seeds[a].max():.3f} over its seeds" for a in ("baseline", "neither"))
+                 + ". " + verdict(n["gain"][1] > 0))
+    n["third"] = gain(d, "auroc", b="baseline-third")
+
+    place = {p: by_table(d[d.place == p], "auroc") for p in ("beyond", "between")}
+    split = pd.DataFrame({p: v.neither - v.baseline for p, v in place.items()})
+    n["beyond"], n["between"], both = interval(split.beyond.dropna()), interval(split.between.dropna()), split.dropna()
+    n["difference"] = interval(both.beyond - both.between)
+    lines.append(f"2. The gain where the newcomer lies beyond the known kinds is {said(n['beyond'])}, between them "
+                 f"{said(n['between'])}. Difference on the {len(both)} tables that have both: {said(n['difference'])}. "
+                 + verdict(n["difference"][1] > 0, "The expected direction, but the interval includes zero." if n["difference"][0] > 0 else None))
+
+    n["known"] = gain(d, "known_right")
+    lines.append(f"3. Right on known kinds: {said(n['known'], points=True)} points. " + verdict(abs(n["known"][0]) <= 0.01))
+
+    parts, keeps_up = [], True
+    for r in ("nearest neighbour", "Mahalanobis"):
+        a, b = gain(d, "auroc", b=r), gain(d, "right", b=r)
+        keeps_up &= a[0] >= -0.03 and b[0] >= -0.03
+        parts.append(f"against {r} {said(a)} AUROC and {said(b, points=True)} points of right answers")
+        n[r] = {"auroc": a, "right": b}
+    lines.append("4. The changed model " + "; ".join(parts) + ". " + verdict(keeps_up))
+
+    if "neither-slices" in t:
+        n["slices"] = gain(d, "auroc", "neither-slices", "baseline-slices")
+        n["tables_matter"] = interval(t["neither"] - t["baseline"] - t["neither-slices"] + t["baseline-slices"])
+        lines.append(f"5. The same line on the cookbook's kind of practice table: {said(n['slices'])} AUROC. My tables add "
+                     f"{said(n['tables_matter'])} to that. " + verdict(n["tables_matter"][1] > 0))
+    else:
+        lines.append("5. Not run: the models trained on the cookbook's kind of practice table are missing.")
+
+    if big is not None and TOLD in set(big.method):
+        m = average(big, [BIG, TOLD])
+        before, after = m.sure_and_wrong
+        n["told"] = gain(big, "auroc", TOLD, BIG)
+        lines.append(f"6. {BIG} is sure and wrong about {percent(before)} of the newcomers, with 40 made-up strangers in its table "
+                     f"{percent(after)}. AUROC {said(n['told'])}. " + verdict(before > 0.5 and after <= before / 2 and n["told"][0] > 0))
+    else:
+        lines.append(f"6. Not run: the answers of {BIG} are missing.")
+    return lines, n, place
+
+
+def same_questions(which, tasks, saved):
+    """TabPFN-4 and everyone else on the questions that TabPFN-4 was asked: the first draw of some tasks."""
+    where = {key: j for j, key in enumerate(zip(tasks.openml_id, tasks.a, tasks.b, tasks.c))}
+    kind, rows, asked, keys = saved["kind"], [], {}, ["openml_id", "a", "b", "c"]
+    files = {name: Path(f"{ANSWERS}/{file}-{which}.csv") for name, file in ((BIG, "tabpfn4"), (TOLD, "tabpfn4-strangers"))}
+    files = {name: pd.read_csv(path).groupby(keys, sort=False) for name, path in files.items() if path.exists()}
+    assert len({frozenset(g.groups) for g in files.values()}) <= 1, "both versions of TabPFN-4 need the same questions: run src/tabpfn4.py again"
+    for name, groups in files.items():
+        for key, g in groups:
+            j = where[tuple(int(v) for v in key)]
+            assert (kind[j, 0] == g.kind).all()
+            p = g[["p_a", "p_b", "p_neither"]].to_numpy()[None, None]
+            score = p[..., 2] if name == TOLD else 1 - p.max(-1)
+            rows.append(measures(score, p.argmax(-1), kind[j:j + 1, :1], p).assign(method=name, table=tasks.table[j]))
+            asked[j] = True
+    for j in asked:
+        one = lambda key: saved[key][j:j + 1, :1]
+        for key in saved.files:
+            if arm(key) in ("model/baseline", "model/neither"):
+                z = one(key).astype(np.float64)
+                p = softmax(z) if "neither" in key else softmax(z[..., :2])
+                m = measures(p[..., 2] if "neither" in key else 1 - p.max(-1), p.argmax(-1), one("kind"), p)
+                rows.append(m.assign(method=arm(key)[6:], table=tasks.table[j]))
+            elif key.startswith("score/"):
+                m = measures(one(key), one("answer" + key[5:]), one("kind"))
+                rows.append(m.assign(method=key[6:], table=tasks.table[j]))
+    return (pd.concat(rows, ignore_index=True), len(asked)) if rows else (None, 0)
+
+
+if __name__ == "__main__":
+    which = sys.argv[1] if len(sys.argv) > 1 else "test"
+    d = every_method(which)
+    d["run"], d["method"] = d.method, d.method.map(arm)
+    d["place"] = np.where(d.along.between(0, 1), "between", "beyond")
+    big, asked = same_questions(which, pd.read_csv(f"{ANSWERS}/{which}-tasks.csv"), np.load(f"{ANSWERS}/{which}.npz"))
+    lines, numbers, place = expectations(d, big)
+    t, seeds = by_table(d, "auroc"), d[d.method == "neither"].run.nunique()
+    one = d[d.method == "nearest neighbour"]  # one line per task
+
+    main = ["baseline", "baseline-unsure", "baseline-third", "neither", "baseline-slices", "neither-slices", "cookbook", "cookbook-third", *RIVALS]
+    trained = d[d.method.isin(main) & ~d.method.isin(RIVALS)].groupby("method").run.nunique()
+    out = [f"# Results on {len(t)} {which} tables", "",
+           f"{len(one)} tasks, 10 draws each. Averages over {seeds} seeds of baseline and neither"
+           + (f", {trained['neither-slices']} on the cookbook's kind of table" if "neither-slices" in trained else "")
+           + (" and one cookbook model, which practised on 3 columns only" if "cookbook" in trained else "")
+           + ". Every table counts equally. Made by `src/report.py` from `results/answers/`.", "", *table(average(d, main)), "",
+           "\"Its third output\" is the probability a baseline gives to an answer that was never right, or hardly ever, while it "
+           f"practised. It stays close to zero, but its order says something. Against it the changed model gains {said(numbers['third'])} AUROC.", "",
+           "## What I expected, and what happened", "", *lines, ""]
+
+    show = ["baseline", "neither", "nearest neighbour", "Mahalanobis"]
+    out += ["| AUROC, by where the newcomer lies | tasks | " + " | ".join(show) + " |", "|---|---:|" + "---:|" * len(show)]
+    for p in ("between", "beyond"):
+        out.append(f"| {p} the known kinds | {(one.place == p).sum()} | " + " | ".join(f"{place[p][k].mean():.3f}" for k in show) + " |")
+
+    if big is not None:
+        out += ["", "## The full-size TabPFN-4 on the same questions", "", f"{asked} questions, one draw each.", "",
+                *table(average(big, [BIG, "baseline", "neither", TOLD, "nearest neighbour", "Mahalanobis"])), ""]
+        for other in (BIG, TOLD):
+            if other in set(big.method):
+                out.append(f"- neither minus {other}: AUROC {said(gain(big, 'auroc', b=other))}, right on known kinds "
+                           f"{said(gain(big, 'known_right', b=other), points=True)} points")
+
+    shares = sorted((m for m in d.method.unique() if m.startswith("neither-share")), key=lambda m: int(m[13:]))
+    if shares:
+        rows = average(d, ["baseline", *shares, "neither"])
+        rows.index = ["none (baseline)", *(f"{m[13:]}%" for m in shares), "all (neither)"]
+        out += ["", "## How often the right answer has to be \"neither\"", "",
+                f"Practice tables with a hidden kind, from none to all. {d[d.method == shares[0]].run.nunique()} seeds each for those in between.", "", *table(rows)]
+
+    out += ["", "## Every table (AUROC, newcomers)", "", "| table | tasks | " + " | ".join(show) + " |", "|---|---:|" + "---:|" * len(show)]
+    for name, row in t.sort_values("neither", ascending=False).iterrows():
+        out.append(f"| {name} | {(one.table == name).sum()} | " + " | ".join(f"{row[m]:.3f}" for m in show) + " |")
+
+    text = "\n".join(out) + "\n"
+    Path("results/report.md" if which == "test" else f"results/{which}.md").write_text(text)
+    short = {BIG: "plain", TOLD: "strangers", "baseline": "baseline", "neither": "neither"}
+    plain = lambda frame, names={}: {names.get(k, k): row.dropna().round(4).to_dict() for k, row in frame.iterrows()}
+    numbers |= {"tables": len(t), "tasks": len(one), "seeds": seeds, "means": plain(average(d, d.method.unique())),
+                "auroc": t[show].round(4).to_dict("index")}
+    if big is not None:
+        numbers["big"] = plain(average(big, list(short)), short) | {"count": asked}
+    Path(f"results/{which}.json").write_text(json.dumps(numbers, default=float, allow_nan=False))
+    print(text)
+    if which == "development":
+        print("The baseline is right most often if it says \"neither\" below a certainty of {:.2f} ({:.1%}). Used: {}".format(*best_cutoff(), UNSURE))

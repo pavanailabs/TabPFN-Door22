@@ -80,7 +80,7 @@ def check(model, arm, count=4000):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("arm", choices=["baseline", "neither"])
-    parser.add_argument("--steps", type=int, default=6000)
+    parser.add_argument("--steps", type=int, default=10000)
     parser.add_argument("--threads", type=int, default=6)
     args = parser.parse_args()
     torch.set_num_threads(args.threads)

@@ -87,3 +87,23 @@ def practice_tables(tables, labelled, new, columns, generator, style="clouds", s
     kind = kind.gather(1, rows)
     x = x.gather(1, rows.unsqueeze(-1).expand(-1, -1, columns))
     return x, kind[:, :labelled], kind[:, labelled:]
+
+
+def how_strange(style, batches=40):
+    """How well the plain distance to the nearest labelled row picks out the strangers: AUROC, .5 is a coin flip."""
+    from score import auroc, standardize
+
+    generator, scores = torch.Generator().manual_seed(5), []
+    for i in range(batches):
+        labelled = 20 + i % 41
+        x, _, kind = practice_tables(32, labelled, 30, 2 + i % 9, generator, style)
+        x, stranger = standardize(x.double().numpy(), labelled), (kind == NEITHER).numpy()
+        nearest = ((x[:, labelled:, None] - x[:, None, :labelled]) ** 2).sum(-1).min(-1)
+        both = stranger.any(1) & ~stranger.all(1)
+        scores += list(auroc(nearest[both], stranger[both].astype(float)))
+    return sum(scores) / len(scores)
+
+
+if __name__ == "__main__":
+    for style in ("slices", "clouds"):
+        print(f"{style}: distance picks out a stranger with an AUROC of {how_strange(style):.2f}")
