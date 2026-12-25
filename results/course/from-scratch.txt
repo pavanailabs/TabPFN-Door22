@@ -1,0 +1,70 @@
+device: mps
+
+generated 50 tables of shape (50, 3) in 2.1 ms
+labeled rows: 18 | class counts of table 0: [32, 0, 18]
+
+3.71 M parameters
+
+input x (2, 50, 3) = (B, R, C) | y_train (2, 37) | train_test_split_index = 37
+
+
+feature_encoder  (B, R, C, E)                              in (2, 50, 3)         -> out (2, 50, 3, 192)
+target_encoder   (B, R, 1, E)                              in (2, 37, 1)         -> out (2, 50, 1, 192)
+
+  block 0: attention between features   (B*R, C+1, E)      in (100, 4, 192)      -> out (100, 4, 192)
+
+  block 0: attention between datapoints (B*(C+1), rows, E) in (8, 37, 192)       -> out (8, 37, 192)
+
+  block 0: attention between datapoints (B*(C+1), rows, E) in (8, 13, 192)       -> out (8, 13, 192)
+block 0 output   (B, R, C+1, E)                            in (2, 50, 4, 192)    -> out (2, 50, 4, 192)
+decoder          (B, R - split, classes)                   in (2, 13, 192)       -> out (2, 13, 3)
+
+iris           train (75, 4)  test (75, 4)  classes 3
+wine           train (89, 13)  test (89, 13)  classes 3
+breast_cancer  train (284, 30)  test (285, 30)  classes 2
+qsar_biodeg    train (527, 41)  test (528, 41)  classes 2
+
+
+untrained nanoTabPFN ROC AUC: {'iris': 0.504, 'wine': 0.432, 'breast_cancer': 0.04, 'qsar_biodeg': 0.237} | mean 0.303
+
+epoch   1 | 10.9s | prior loss 0.979 | real-data ROC AUC 0.324  iris 0.270  wine 0.729  breast_cancer 0.047  qsar_biodeg 0.251
+
+epoch   5 |  6.0s | prior loss 0.807 | real-data ROC AUC 0.849  iris 0.873  wine 0.812  breast_cancer 0.961  qsar_biodeg 0.750
+
+epoch  10 |  6.4s | prior loss 0.771 | real-data ROC AUC 0.858  iris 0.860  wine 0.854  breast_cancer 0.960  qsar_biodeg 0.758
+
+epoch  15 |  3.3s | prior loss 0.698 | real-data ROC AUC 0.898  iris 0.933  wine 0.922  breast_cancer 0.968  qsar_biodeg 0.771
+
+epoch  20 |  3.0s | prior loss 0.652 | real-data ROC AUC 0.925  iris 0.970  wine 0.949  breast_cancer 0.976  qsar_biodeg 0.807
+
+epoch  25 |  3.4s | prior loss 0.644 | real-data ROC AUC 0.931  iris 0.970  wine 0.959  breast_cancer 0.979  qsar_biodeg 0.818
+
+epoch  30 |  3.1s | prior loss 0.602 | real-data ROC AUC 0.934  iris 0.965  wine 0.969  breast_cancer 0.980  qsar_biodeg 0.821
+
+epoch  35 |  3.2s | prior loss 0.593 | real-data ROC AUC 0.938  iris 0.965  wine 0.979  breast_cancer 0.981  qsar_biodeg 0.828
+
+epoch  40 |  4.1s | prior loss 0.571 | real-data ROC AUC 0.940  iris 0.968  wine 0.982  breast_cancer 0.983  qsar_biodeg 0.826
+
+epoch  45 |  7.3s | prior loss 0.586 | real-data ROC AUC 0.940  iris 0.973  wine 0.985  breast_cancer 0.984  qsar_biodeg 0.819
+
+epoch  50 |  7.0s | prior loss 0.595 | real-data ROC AUC 0.935  iris 0.976  wine 0.987  breast_cancer 0.985  qsar_biodeg 0.794
+
+epoch  55 |  7.1s | prior loss 0.582 | real-data ROC AUC 0.927  iris 0.977  wine 0.989  breast_cancer 0.985  qsar_biodeg 0.758
+
+epoch  60 |  7.2s | prior loss 0.595 | real-data ROC AUC 0.926  iris 0.981  wine 0.990  breast_cancer 0.986  qsar_biodeg 0.746
+
+epoch  65 |  7.9s | prior loss 0.569 | real-data ROC AUC 0.923  iris 0.981  wine 0.991  breast_cancer 0.985  qsar_biodeg 0.735
+
+epoch  70 |  8.8s | prior loss 0.585 | real-data ROC AUC 0.921  iris 0.982  wine 0.990  breast_cancer 0.984  qsar_biodeg 0.726
+
+epoch  75 |  9.4s | prior loss 0.574 | real-data ROC AUC 0.921  iris 0.984  wine 0.991  breast_cancer 0.983  qsar_biodeg 0.726
+
+epoch  80 |  9.0s | prior loss 0.563 | real-data ROC AUC 0.923  iris 0.986  wine 0.990  breast_cancer 0.983  qsar_biodeg 0.733
+
+model                                iris           wine  breast_cancer    qsar_biodeg      mean
+------------------------------------------------------------------------------------------------
+nanoTabPFN (untrained)              0.504          0.432          0.040          0.237     0.303
+nanoTabPFN (pretrained)             0.986          0.990          0.983          0.733     0.923
+logistic regression                 0.997          0.998          0.989          0.920     0.976
+
+[pretrain_nanotabpfn.ipynb at 718d30b, 511 s]

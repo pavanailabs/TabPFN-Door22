@@ -1,0 +1,82 @@
+step   75 |   5.5s | loss  0.275 | test accuracy 0.797
+
+step  150 |   6.3s | loss  0.137 | test accuracy 0.795
+
+step  225 |   6.9s | loss  0.195 | test accuracy 0.807
+
+step  300 |   7.6s | loss  0.160 | test accuracy 0.805
+
+step  375 |   8.3s | loss  0.127 | test accuracy 0.808
+
+step  450 |   9.1s | loss  0.198 | test accuracy 0.800
+
+step  525 |   9.9s | loss  0.128 | test accuracy 0.790
+
+step  600 |  10.7s | loss  0.263 | test accuracy 0.797
+
+step  675 |  11.5s | loss  0.183 | test accuracy 0.797
+
+step  750 |  12.3s | loss  0.189 | test accuracy 0.800
+
+accuracy               line   sine wave   sine + fast wave   mean
+-----------------------------------------------------------------
+small, lines prior    0.955       0.685              0.760  0.800
+logistic regression   0.955       0.705              0.760  0.807
+random forest         0.925       0.775              0.745  0.815
+
+step   75 |   0.8s | loss  0.555 | test accuracy 0.650
+
+step  150 |   1.7s | loss  0.387 | test accuracy 0.803
+
+step  225 |   2.5s | loss  0.413 | test accuracy 0.790
+
+step  300 |   3.5s | loss  0.397 | test accuracy 0.850
+
+step  375 |   4.5s | loss  0.467 | test accuracy 0.852
+
+step  450 |   5.4s | loss  0.286 | test accuracy 0.827
+
+step  525 |   6.3s | loss  0.295 | test accuracy 0.855
+
+step  600 |   7.2s | loss  0.353 | test accuracy 0.858
+
+step  675 |   8.1s | loss  0.218 | test accuracy 0.863
+
+step  750 |   9.1s | loss  0.291 | test accuracy 0.865
+
+accuracy               line   sine wave   sine + fast wave   mean
+-----------------------------------------------------------------
+small, lines prior    0.955       0.685              0.760  0.800
+small, wave prior     0.940       0.835              0.820  0.865
+logistic regression   0.955       0.705              0.760  0.807
+
+random forest         0.925       0.775              0.745  0.815
+
+step  150 |   7.7s | loss  0.277 | test accuracy 0.858
+
+step  300 |  12.4s | loss  0.277 | test accuracy 0.863
+
+step  450 |  16.7s | loss  0.294 | test accuracy 0.897
+
+step  600 |  21.3s | loss  0.403 | test accuracy 0.903
+
+step  750 |  25.9s | loss  0.321 | test accuracy 0.912
+
+step  900 |  30.5s | loss  0.225 | test accuracy 0.860
+
+step 1050 |  35.1s | loss  0.277 | test accuracy 0.882
+
+step 1200 |  39.6s | loss  0.364 | test accuracy 0.905
+
+step 1350 |  44.2s | loss  0.285 | test accuracy 0.887
+
+step 1500 |  49.0s | loss  0.155 | test accuracy 0.895
+
+accuracy               line   sine wave   sine + fast wave   mean
+-----------------------------------------------------------------
+small, wave prior     0.940       0.835              0.820  0.865
+large, wave prior     0.940       0.895              0.850  0.895
+logistic regression   0.955       0.705              0.760  0.807
+random forest         0.925       0.775              0.745  0.815
+
+[pretrain_nanotabpfn_teaching.ipynb at 718d30b, 87 s]
