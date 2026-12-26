@@ -13,8 +13,8 @@ import pandas as pd
 from measure import ANSWERS, RIVALS, UNSURE, arm, best_cutoff, by_table, every_method, interval, measures, softmax
 
 COLUMNS = {"auroc": "AUROC, newcomers", "right": "right answers", "certainty": "how sure, on average",
-           "known_right": "right on known kinds", "false_alarm": "false alarms", "caught": "newcomers caught",
-           "sure_and_wrong": "newcomers, sure and wrong"}
+           "known_answer": "right on known kinds", "known_right": "the same, if it must pick one", "false_alarm": "false alarms",
+           "caught": "newcomers caught", "sure_and_wrong": "newcomers, sure and wrong"}
 NAMES = {"neither": "**neither**", "baseline-unsure": 'baseline, "neither" when in doubt', "baseline-third": "baseline, its third output",
          "baseline-slices": "baseline, cookbook's kind of table", "neither-slices": "neither, cookbook's kind of table",
          "cookbook": "the cookbook's own model, its doubt", "cookbook-third": "the cookbook's own model, its third output"}
@@ -72,8 +72,9 @@ def expectations(d, big):
                  f"{said(n['between'])}. Difference on the {len(both)} tables that have both: {said(n['difference'])}. "
                  + verdict(n["difference"][1] > 0, "Undecided: the expected direction, but the interval includes zero." if n["difference"][0] > 0 else None))
 
-    n["known"] = gain(d, "known_right")
-    lines.append(f"3. Right on known kinds: {said(n['known'], points=True)} points. " + verdict(abs(n["known"][0]) <= 0.01))
+    n["known"], n["known_answer"] = gain(d, "known_right"), gain(d, "known_answer")
+    lines.append(f"3. Right on known kinds when both must pick one: {said(n['known'], points=True)} points. With its real answer, where a "
+                 f"false alarm counts as wrong: {said(n['known_answer'], points=True)} points. " + verdict(abs(n["known"][0]) <= 0.01))
 
     parts, keeps_up = [], True
     for r in ("nearest neighbour", "Mahalanobis"):
@@ -148,7 +149,8 @@ if __name__ == "__main__":
            f"{len(one)} tasks, 10 draws each. Averages over {seeds} seeds of baseline and neither"
            + (f", {trained['neither-slices']} on the cookbook's kind of table" if "neither-slices" in trained else "")
            + (" and one cookbook model, which practised on 3 columns only" if "cookbook" in trained else "")
-           + ". Every table counts equally. Made by `src/report.py` from `results/answers/`.", "", *table(average(d, main)), "",
+           + ". Every table counts equally. Brackets hold 95% intervals, from resampling the tables 10,000 times. "
+           "AUROC: 0.5 is a coin flip, 1 is perfect. Made by `src/report.py` from `results/answers/`.", "", *table(average(d, main)), "",
            "\"Its third output\" is the probability a baseline gives to an answer that was never right, or hardly ever, while it "
            f"practised. It stays close to zero, but its order says something. Against it the changed model gains {said(numbers['third'])} AUROC.", "",
            "## What I expected, and what happened", "", *lines, ""]
@@ -168,7 +170,7 @@ if __name__ == "__main__":
                 *table(average(big, [BIG, "baseline", "neither", TOLD, "nearest neighbour", "Mahalanobis"])), ""]
         for other in (BIG, TOLD):
             if other in set(big.method):
-                out.append(f"- neither minus {other}: AUROC {said(gain(big, 'auroc', b=other))}, right on known kinds "
+                out.append(f"- neither minus {other}: AUROC {said(gain(big, 'auroc', b=other))}, right on known kinds if both must pick one "
                            f"{said(gain(big, 'known_right', b=other), points=True)} points")
 
     shares = sorted((m for m in d.method.unique() if m.startswith("neither-share")), key=lambda m: int(m[13:]))

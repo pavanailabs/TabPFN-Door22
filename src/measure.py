@@ -25,12 +25,13 @@ def measures(score, answer, kind, p=None):
     out = {
         "auroc": auroc(score.reshape(-1, rows), new.reshape(-1, rows)).reshape(tasks, draws).mean(1),
         "right": (answer == kind).mean((1, 2)),
+        "known_answer": share(answer == kind, ~new),  # a known row called "neither" counts as wrong
         "false_alarm": share(answer == 2, ~new),
         "caught": share(answer == 2, new),
     }
     if p is not None:
         out["certainty"] = p.max(-1).mean((1, 2))  # of its best answer; an honest model is right as often as it is sure
-        out["known_right"] = share(p[..., :2].argmax(-1) == kind, ~new)  # forced to pick a known kind
+        out["known_right"] = share(p[..., :2].argmax(-1) == kind, ~new)  # when it must pick a known kind
         out["sure_and_wrong"] = share((answer != 2) & (p[..., :2].max(-1) > 0.9), new)
     return pd.DataFrame(out)
 
