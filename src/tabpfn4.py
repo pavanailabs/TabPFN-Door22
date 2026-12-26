@@ -10,8 +10,10 @@ number of questions and the estimate. Answers already in the results file are no
 
 import argparse
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Lock
 
 import numpy as np
 import pandas as pd
@@ -22,6 +24,7 @@ from evaluate import DRAWS
 from realdata import draw, load, tasks
 
 KEYS = ["openml_id", "a", "b", "c"]
+TURN = Lock()
 
 
 def questions(which, most):
@@ -48,6 +51,8 @@ def probabilities(known, labels, new, strangers, key):
 
 
 def ask(key, rows, labels, kind, strangers):
+    with TURN:  # the API takes at most 60 fits a minute
+        time.sleep(1.2)
     p = probabilities(rows[: len(labels)], labels, rows[len(labels):], strangers, key)
     return pd.DataFrame({**dict(zip(KEYS, key)), "row": range(len(kind)), "kind": kind,
                          "p_a": p[:, 0], "p_b": p[:, 1], "p_neither": p[:, 2]})
