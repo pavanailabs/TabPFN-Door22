@@ -2,6 +2,9 @@
 
 A nanoTabPFN that can say "neither". Entry for door 22 of the Advent of TabPFN-4, Train Your Own nanoTabPFN.
 
+**[Drag the star yourself](https://pavanailabs.github.io/TabPFN-Door22/)**, both models run in your browser ·
+[notebook that trains both](third_bin.ipynb)
+
 Sprout's sorting machine has a bin for balls and a bin for blocks. Then a star turns up, and the machine says
 "block, 99% sure". Inside is a nanoTabPFN, a tiny neural network that reads a table in which some rows have a label
 and fills in the rest. In all the made-up tables it practised on, the right answer was one of the two labelled
@@ -17,16 +20,14 @@ an overactive one are labelled. Then patients with an underactive one arrive. Th
 normal and is more than 90% sure every time. The changed model says "neither" to all 20. The picture uses two of the
 five tests, the pair that shows it best. With all five, over ten random draws and five training runs, the baseline
 calls every one of these patients normal and is never less than 97% sure. The changed model says "neither" to 93% of
-them and is more than 90% sure of a wrong kind for 0.4%. (It is a teaching model, not a medical tool.)
+them and is more than 90% sure of a wrong kind for 0.4%. It also says "neither" to 9% of the patients it should
+know. (It is a teaching model, not a medical tool.)
 
 This is the table with the largest gain, picked after the test. The fair picture is the average over the 16 real
 tables that I had used for nothing else. There the changed model picks out newcomers better on every one (AUROC .791
 on average, against .694; 0.5 is a coin flip, 1 is perfect). The baseline is more than 90% sure of a wrong kind for
 49% of them, the changed model for 9%. It still tells the two known kinds apart as well as before, but there is a
 price: it also calls 8% of their rows "neither".
-
-**[Drag the star yourself](https://pavanailabs.github.io/TabPFN-Door22/)**, both models run in your browser ·
-[notebook that trains both](third_bin.ipynb)
 
 ## The change
 
