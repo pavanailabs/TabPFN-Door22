@@ -115,7 +115,7 @@ strangers and the cookbook's kind of table. After that and `make course`, `make 
 
 ## What I tried on the way
 
-All of this was on the development tables, one seed each.
+This list was on the development tables, one seed each.
 
 - 10,000 steps instead of 3,000, a fourth layer, up to 20 columns in practice: no clear gain.
 - More hidden causes, more noise, kinds closer together: none. Giving every kind a shift of its own in each column
@@ -125,3 +125,11 @@ All of this was on the development tables, one seed each.
 - A mistake worth knowing about: my first sampler took the new rows from what was left after choosing the labelled
   ones, so strangers piled up in tables with many labelled rows. I found it before the test. Detection did not
   change after the fix, but how readily the model says "neither" did. That is the prior at work.
+
+After the test I also tried size: both models at eight times the numbers (width 192, six layers, 3.7 million), one
+seed, the same 3,000 steps, about 12 minutes each. At the usual learning rate the changed model learned nothing, so
+both ran at 3e-4: `train("neither", width=192, layers=6, lr=3e-4)`. On the 16 test tables the bigger baseline has
+the same blind spot: sure and wrong about 50.0% of the newcomers, against 49.3% for the small one with the same
+seed, and no better at picking them out (AUROC .687 against .694). The bigger changed model gains a little, .797
+against .789, where the five seeds of the small one run from .788 to .796. What the baseline lacks is in its
+practice tables, not in its size.
