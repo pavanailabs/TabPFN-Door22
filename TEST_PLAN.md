@@ -28,17 +28,19 @@ of them numbers, nothing missing, and 3 to 26 kinds. Out go
 
 - the development tables
 - copies, and sister tables with the same measurements on other images or wines (the first one stays)
-- rows made up by a program, by a formula, by the rules of a game or for an experiment
+- tables whose rows were made up by a program, by the rules of a game or for an experiment
+- tables whose kinds were computed from their own columns by a formula or a program
 - tables without a description, or whose rows I could not trace to a source
 - tables whose kinds are years or price moves
 - tables that hide missing values behind a number
 - tables with fewer than three kinds of at least 30 rows
 
-That leaves 18. `tables.csv` has the reason for every one of the 163. Five of the 18 have more than the
+That leaves 16. `tables.csv` has the reason for every one of the 163. Five of the 16 have more than the
 ten columns that the models practised on.
 
-Exact copies of a row are dropped first, so that no row is both labelled and asked about. JapaneseVowels
-loses the two columns that only number its recordings and their frames.
+Rows with the same numbers and the same kind are kept once, so that no row is both labelled and asked about.
+Where the same numbers occur under two kinds, both stay. JapaneseVowels loses the two columns that only
+number its recordings and their frames.
 
 ## Questions put to the models
 
@@ -48,7 +50,7 @@ labelled rows of each known kind, and 10 new rows of each of the three kinds.
 
 ## Measures
 
-Draws are averaged within a task, tasks within a table, and the 18 tables count equally.
+Draws are averaged within a task, tasks within a table, and the 16 tables count equally.
 
 1. **Main: AUROC of newcomers against the other new rows.** The baseline is scored by its doubt, one minus
    the probability of its best guess. The changed model is scored by its probability of "neither".
@@ -60,7 +62,7 @@ Draws are averaged within a task, tasks within a table, and the 18 tables count 
 5. How sure the model is of its answer, on average. An honest model is right as often as it is sure, so this
    should be close to measure 2.
 
-95% intervals come from drawing the 18 tables again 10,000 times, on the average over seeds.
+95% intervals come from drawing the 16 tables again 10,000 times, on the average over seeds.
 
 ## What I expect
 
@@ -70,6 +72,7 @@ Draws are averaged within a task, tasks within a table, and the 18 tables count 
    baseline is unsure already. Beyond them it is far from its border, and so it is sure. Between means that
    the middle of the newcomers, projected on the line through the middles of the two known kinds, falls
    between those two. Columns are first divided by their spread, each of the three kinds counting the same.
+   If the difference is above zero but its interval includes zero, this stays undecided.
 3. Accuracy on known kinds stays within one point of the baseline.
 4. Nearest neighbour and Mahalanobis distance do one thing, spotting strangers, and are good at it. I don't
    expect to beat them, only to keep up: behind neither of them by more than 0.03 AUROC or 3 points of right

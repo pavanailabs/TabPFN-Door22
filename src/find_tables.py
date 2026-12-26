@@ -13,7 +13,9 @@ QUERY = ("https://www.openml.org/api/v1/json/data/list/status/active/number_clas
 DEVELOPMENT = {42585: "penguins", 61: "iris", 187: "wine", 1499: "seeds", 54: "vehicle"}
 OUT = {
     6: "made by a program (it distorted the pictures of the letters)",
-    11: "made by a formula (which side of a scale goes down)",
+    11: "kinds computed from its columns (which side of a scale goes down)",
+    1508: "kinds computed from its columns (by the authors' classifier)",
+    1525: "kinds computed from its columns (three if-then rules give all of them)",
     329: "made up for a psychology experiment",
     1459: "made by a program",
     40496: "made by a program (simulated display)",

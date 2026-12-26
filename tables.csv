@@ -1,6 +1,6 @@
 openml_id,name,rows,columns,kinds,use,why_not
 6,letter,20000,16,26,no,made by a program (it distorted the pictures of the letters)
-11,balance-scale,625,4,3,no,made by a formula (which side of a scale goes down)
+11,balance-scale,625,4,3,no,kinds computed from its columns (which side of a scale goes down)
 18,mfeat-morphological,2000,6,10,test,
 30,page-blocks,5473,10,5,test,
 32,pendigits,10992,16,10,test,
@@ -22,11 +22,11 @@ openml_id,name,rows,columns,kinds,use,why_not
 1497,wall-robot-navigation,5456,24,4,no,more than 20 columns
 1499,seeds,210,7,3,development,
 1500,seismic-bumps,210,7,3,no,copy or sister of 1499
-1508,user-knowledge,403,5,5,test,
+1508,user-knowledge,403,5,5,no,kinds computed from its columns (by the authors' classifier)
 1512,heart-long-beach,200,13,5,no,missing values hidden behind a number
 1513,heart-switzerland,123,12,5,no,missing values hidden behind a number
 1523,vertebra-column,310,6,3,test,
-1525,wall-robot-navigation,5456,2,4,test,
+1525,wall-robot-navigation,5456,2,4,no,kinds computed from its columns (three if-then rules give all of them)
 1526,wall-robot-navigation,5456,4,4,no,copy or sister of 1525
 1527,volcanoes-a1,3252,3,5,test,
 1528,volcanoes-a2,1623,3,5,no,copy or sister of 1527

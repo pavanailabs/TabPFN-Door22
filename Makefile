@@ -19,7 +19,7 @@ extra:
 	for s in 0 1; do for p in 1 3 10 30; do \
 		$(PY) src/train.py neither --share $$p --seed $$s --out weights/extra/neither-share$$p-$$s.pt || exit 1; done; done
 
-# every model and rival on the 18 test tables; downloads them from OpenML. After "make course extra"
+# every model and rival on the 16 test tables; downloads them from OpenML. After "make course extra"
 # add ALL=1 to score those models too, as in the report
 test:
 	$(PY) src/evaluate.py test weights/baseline-?.pt weights/neither-?.pt $(if $(ALL),weights/extra/*.pt --cookbook)

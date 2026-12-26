@@ -16,8 +16,8 @@ NUMBERING = {375: ["utterance", "frame"]}  # columns that only number the record
 
 @lru_cache(maxsize=2)
 def load(openml_id):
-    """Numeric columns and integer class codes. Rows with a missing number are dropped, and so are
-    exact copies of a row: the same row should not be labelled and asked about."""
+    """Numeric columns and integer class codes. Rows with a missing number are dropped. Rows with the same
+    numbers and the same kind are kept once: the same row should not be labelled and asked about."""
     table = fetch_openml(data_id=openml_id, as_frame=True, data_home=CACHE, parser="auto")
     data = table.data.select_dtypes("number").drop(columns=NUMBERING.get(openml_id, []))
     x = data.to_numpy(np.float64)

@@ -70,7 +70,7 @@ def expectations(d, big):
     n["difference"] = interval(both.beyond - both.between)
     lines.append(f"2. The gain where the newcomer lies beyond the known kinds is {said(n['beyond'])}, between them "
                  f"{said(n['between'])}. Difference on the {len(both)} tables that have both: {said(n['difference'])}. "
-                 + verdict(n["difference"][1] > 0, "The expected direction, but the interval includes zero." if n["difference"][0] > 0 else None))
+                 + verdict(n["difference"][1] > 0, "Undecided: the expected direction, but the interval includes zero." if n["difference"][0] > 0 else None))
 
     n["known"] = gain(d, "known_right")
     lines.append(f"3. Right on known kinds: {said(n['known'], points=True)} points. " + verdict(abs(n["known"][0]) <= 0.01))
