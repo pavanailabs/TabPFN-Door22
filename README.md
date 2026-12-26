@@ -3,9 +3,10 @@
 A nanoTabPFN that can say "neither". Entry for door 22 of the Advent of TabPFN-4, Train Your Own nanoTabPFN.
 
 Sprout's sorting machine has a bin for balls and a bin for blocks. Then a star turns up, and the machine says
-"block, 99% sure". Inside is a nanoTabPFN. In all the made-up tables it practised on, the right answer was one of
-the two labelled kinds, so it can't believe in anything else. The same thing happens when a new fault appears on a
-production line, or an unexpected species in a survey.
+"block, 99% sure". Inside is a nanoTabPFN, a tiny neural network that reads a table in which some rows have a label
+and fills in the rest. In all the made-up tables it practised on, the right answer was one of the two labelled
+kinds, so it can't believe in anything else. The same thing happens when a new fault appears on a production line,
+or an unexpected species in a survey.
 
 I changed one line of its training. In every practice table a third kind hides among the new rows, and nobody
 labelled it. The baseline skips those rows. The changed model has to answer "neither".
@@ -40,9 +41,10 @@ contain strangers. Then I changed what counts as the right answer for them:
 +answer[stranger] = NEITHER  # say so
 ```
 
-In [`src/train.py`](src/train.py) this is one line with a switch, so both models run the same code on the same
-practice tables, from the same first weights, for the same 3,000 steps: about three minutes each on a MacBook Pro
-(M5 Pro).
+The new line looks as if it does nothing, and that is the point: the practice tables know which rows are strangers,
+and the baseline is told to skip them. In [`src/train.py`](src/train.py) it is one line with a switch, so both
+models run the same code on the same practice tables, from the same first weights, for the same 3,000 steps: about
+three minutes each on a MacBook Pro (M5 Pro).
 
 ![Both models while they practise, from the video](figures/practice.gif)
 
@@ -59,9 +61,12 @@ More in [A word is not enough](#a-word-is-not-enough).
 ## How it compares
 
 16 real tables from OpenML, none of them used for any choice. The measures and six expectations were committed
-first, in [`TEST_PLAN.md`](TEST_PLAN.md). Five of the six held. Two kinds are labelled, 20 rows each. Then come 10
-new rows of each, and 10 of a third kind. 309 such tasks, 10 random draws each, five seeds per model. Brackets hold
-95% intervals, from resampling the 16 tables.
+first, in [`TEST_PLAN.md`](TEST_PLAN.md). Five of the six held. (The first plan had 18 tables. I took two out before
+the test, because their kinds had been computed from their own columns. Scored afterwards, they would have raised
+the gain below from +.097 to +.116.)
+
+Two kinds are labelled, 20 rows each. Then come 10 new rows of each, and 10 of a third kind. 309 such tasks, 10
+random draws each, five seeds per model. Brackets hold 95% intervals, from resampling the 16 tables.
 
 | | Picks out newcomers (AUROC) | Right answers | Right on known kinds | The same, if it must pick one | Sure and wrong about a newcomer |
 |---|---:|---:|---:|---:|---:|
@@ -72,6 +77,7 @@ new rows of each, and 10 of a third kind. 309 such tasks, 10 random draws each, 
 | nearest neighbour | .773 | 68.4% | 80.5% |  |  |
 | Mahalanobis distance | .780 | 68.7% | 81.5% |  |  |
 | the cookbook's own nanoTabPFN | .633 | 54.9% | 82.3% | 82.3% | 16.8% |
+| the cookbook's own nanoTabPFN, by its third output | .733 | 54.9% | 82.3% | 82.3% | 14.7% |
 
 ![One line per table](figures/tables.png)
 
@@ -90,13 +96,14 @@ had written that the baseline is unsure between the two kinds and sure beyond th
 both places (48% and 55% of the newcomers). But between the kinds its doubt still tells which rows are suspicious.
 Beyond them that doubt is little better than a coin flip.
 
-Three more things the [report](results/report.md) shows:
+Four more things the [report](results/report.md) shows:
 
-- The baseline has a third output too. It never learned to use it (about 1 new row in 10,000 gets more than 1%
-  there), but the order of those tiny numbers says something: AUROC .722. Against that the gain is still +.069
-  [+.045, +.093]. The cookbook's own model has one as well, and scores .733 by it, better than the .633 of its
-  doubt. That one did get a little practice: in 3.4% of the cookbook's tables a new row happens to be of a kind
-  without a labelled row.
+- Both networks have three outputs, one for each kind and one for "neither". The baseline never learned to use the
+  third (about 1 new row in 10,000 gets more than 1% there), but the order of those tiny numbers says something:
+  AUROC .722. Against that the gain is still +.069 [+.045, +.093].
+- The cookbook's own model, trained by its unchanged notebook, picks out newcomers better by its third output than
+  by its doubt. That output did get a little practice: in 3.4% of the cookbook's tables a new row happens to be of a
+  kind without a labelled row. (This model has only ever seen three columns, so it is no fair rival on accuracy.)
 - Letting the baseline say "neither" whenever it is less than 98% sure, the best cut-off on my development tables,
   raises a false alarm for 48% of the known kinds. Being unsure is not the same as seeing a stranger.
 - The changed model knows itself better, but it is still too sure: 77% on average and right 70.6% of the time. The
@@ -105,17 +112,17 @@ Three more things the [report](results/report.md) shows:
 ## Why it works: zero is not almost zero
 
 A TabPFN never trains on your table. It practises on made-up ones, and what it met there is what it can believe
-later. If "neither" was never the right answer, it starts at zero, and no row, however odd, can lift a belief off
-zero. If it was the right answer now and then, one odd row is enough.
+later. The papers call that its prior. If "neither" was never the right answer, it starts at zero, and no row,
+however odd, can lift a belief off zero. If it was the right answer now and then, one odd row is enough.
 
 This can be checked. In a small world (two columns, round clouds) Bayes' rule gives the exact answer on paper. I
 trained both kinds of nanoTabPFN in that world:
 
 ![Formula and network side by side](figures/bayes.png)
 
-On 4,000 tables that neither network had seen, network and formula give the same answer for 99.1% of the new rows in
-the world without strangers, and for 98.7% in the world with them. So the baseline isn't broken. It is right, about
-a world without strangers.
+I compared them on 4,000 tables that neither network had seen, with strangers among the new rows. The baseline
+agrees with the formula for a world without strangers on 99.1% of the new rows, the changed model with the formula
+for a world with them on 98.7%. So the baseline isn't broken. It is right, about a world without strangers.
 
 The real tables tell the same story when I make strangers rarer in practice:
 
@@ -142,8 +149,10 @@ from 17%), and it says "neither" to 44% of the newcomers, but also to 14% of the
 it is no better: +.007 [-.023, +.038], nothing I can tell from zero. My tables add +.090 [+.055, +.123] to that.
 
 In the cookbook's tables a stranger hardly looks strange: the plain distance to the nearest labelled row picks it
-out with an AUROC of .62, in mine .93. So a model that practises there learns to say "neither" in the gap between
-the two piles and still picks blue or orange beyond them.
+out with an AUROC of .62, in mine .93. On the toys of the [demo](https://pavanailabs.github.io/TabPFN-Door22/) the
+model that practised there says "neither" in the gap between the two piles and still picks blue or orange beyond
+them. On the real tables it is less tidy: it says "neither" to 44% of the newcomers between the known kinds and to
+38% of those beyond.
 
 ## The full-size TabPFN-4 has the same blind spot
 
@@ -155,9 +164,10 @@ around the labelled ones, labelled "neither".
 
 On 87 of the test's questions TabPFN-4 is more than 90% sure of a wrong kind for 48% of the newcomers, as often as
 my small baseline (49%). With the made-up rows that falls to 27%, and it picks out newcomers as well as my changed
-model (AUROC .789 and .789). So the trick helps, but less than I had predicted. My development tables were too kind
-to it: there the share fell from 72% to 18%. Made to pick one of the two known kinds, TabPFN-4 is right more often
-than my small model: 89.8% against 87.6%, and 88.6% with the made-up rows.
+model (AUROC .789 and .789). So the trick helps, but less than I had predicted. The penguins in the picture are one
+of my development tables, and those were too kind to it: there the share fell from 72% to 18%. On the test it says
+"neither" to only 25% of the newcomers, my changed model to 47%. Made to pick one of the two known kinds, TabPFN-4
+is right more often than my small model: 89.8% against 87.6%, and 88.6% with the made-up rows.
 
 That takes a few lines and no training (`with_strangers` in [`src/tabpfn4.py`](src/tabpfn4.py)). Made-up background
 rows are an old trick for classifiers. Here it is the same idea as the one-line change, moved from the practice
@@ -166,19 +176,22 @@ tables to yours.
 ## What it can't do
 
 - It is no better at spotting strangers than a plain distance check. Against Mahalanobis distance the difference in
-  AUROC is +.011 [-.003, +.028]. What the network adds is one answer for all three cases, with a probability and
-  without a threshold to set, and slightly more right answers (70.6% against 68.7%).
+  AUROC is +.011 [-.003, +.028]. What the network adds is a probability for each of the three answers, no threshold
+  to set, and slightly more right answers (70.6% against 68.7%).
 - It misses half of the newcomers: it says "neither" to 48% of them. And it says so wrongly to 8% of the known rows,
   so it is right on 81.8% of those, where the baseline is right on 87.8%. On wine grades, health risks, sleep states
   and volcano ratings, where one kind blends into the next, nothing in this test is much better than a coin flip.
 - It expects strangers as often as it met them: one new row in three, as in this test. In a table with few strangers
-  it would raise too many alarms. `--share` in `src/train.py` changes that, but then you have to train again.
+  it would raise too many alarms: if fewer than about one new row in nine is a newcomer, the baseline, which never
+  says "neither", gives more right answers. `--share` in `src/train.py` changes that, but then you have to train
+  again.
 - Two known kinds, numbers only, and practice tables with 10 to 60 labelled rows and at most ten columns. Five of
   the test tables have more columns. The gain is +.079 there and +.105 on the others.
 
 ## Run it
 
-Python 3.12 and [uv](https://github.com/astral-sh/uv). The weights and every saved answer are in the repo.
+Python 3.12 and [uv](https://github.com/astral-sh/uv). The weights of both models (all five seeds) and every saved
+answer are in the repo.
 
 ```
 make setup
@@ -192,8 +205,11 @@ Training one model took 119 to 211 seconds on the MacBook, depending on what els
 on the same machine gives exactly the same weights. The code uses a CUDA or Apple GPU if there is one, but I only
 timed the Mac. `make course` takes 10 minutes and `make bayes` about 20. `make extra` trains the 14 models behind
 the rarer strangers in [Why it works](#why-it-works-zero-is-not-almost-zero) and the table in [A word is not
-enough](#a-word-is-not-enough). `make tabpfn4` asks TabPFN-4 and needs a `TABPFN_TOKEN` in `.env`; it prints the
-cost and spends nothing until you add `GO=--go`.
+enough](#a-word-is-not-enough). After that and `make course`, `make test ALL=1` scores them too.
+
+`make tabpfn4` asks TabPFN-4 and needs a `TABPFN_TOKEN` in `.env`. Its answers are saved as well, so there is
+nothing left to ask until you move `results/answers/tabpfn4-*.csv` away. Then it prints the cost, and it spends
+nothing until you add `GO=--go`.
 
 | File | What it does |
 |---|---|
@@ -206,7 +222,7 @@ cost and spends nothing until you add `GO=--go`.
 | `src/tabpfn4.py` | the same questions for TabPFN-4 through the API |
 | `src/measure.py`, `src/report.py`, `src/figures.py` | the numbers, the report, the figures |
 | `src/course.py` | runs the course's two notebooks as published |
-| `docs/` | the demo; `nano.c` is the network's forward pass, compiled to WebAssembly |
+| `docs/`, `src/export.py` | the demo; `nano.c` is the network's forward pass, compiled to WebAssembly |
 
 ## What I tried on the way
 
@@ -238,6 +254,7 @@ I found no earlier prior-fitted network trained to answer "neither" next to the 
 ## Licence
 
 Apache-2.0. The layer design follows [automl/nanoTabPFN](https://github.com/automl/nanoTabPFN) (Apache-2.0). The two
-[cookbook](https://github.com/PriorLabs/tabpfn-cookbook) notebooks are fetched when needed and not copied. The real
-tables come from OpenML under their own licences. The repo holds only the few rows that the demo draws, from Palmer
+[cookbook](https://github.com/PriorLabs/tabpfn-cookbook) notebooks are fetched when needed and not copied;
+`random_network` and `slices` in `src/tables.py` follow the table maker of the from-scratch one. The real tables
+come from OpenML under their own licences. The repo holds only the few rows that the demo draws, from Palmer
 Penguins (CC0) and Iris (CC BY 4.0).
