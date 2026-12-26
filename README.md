@@ -106,7 +106,7 @@ Four more things the [report](results/report.md) shows:
   by its doubt. That output did get a little practice: in 3.4% of the cookbook's tables a new row happens to be of a
   kind without a labelled row. (This model has only ever seen three columns, so it is no fair rival on accuracy.)
 - Letting the baseline say "neither" whenever it is less than 98% sure, the best cut-off on my development tables,
-  raises a false alarm for 48% of the known kinds. Being unsure is not the same as seeing a stranger.
+  raises a false alarm for 48% of the known rows. Being unsure is not the same as seeing a stranger.
 - The changed model knows itself better, but it is still too sure: 77% on average and right 70.6% of the time. The
   baseline is 88% sure and right 59%.
 
@@ -146,7 +146,7 @@ change on the cookbook's kind of practice table, where all kinds are slices of o
 | practised on mine | .694 | **.791** |
 
 On the cookbook's kind of table the line makes the model careful. It is hardly ever sure and wrong any more (0.4%,
-from 17%), and it says "neither" to 44% of the newcomers, but also to 14% of the known kinds. Picking out newcomers
+from 17%), and it says "neither" to 44% of the newcomers, but also to 14% of the known rows. Picking out newcomers
 it is no better: +.007 [-.023, +.038], nothing I can tell from zero. My tables add +.090 [+.055, +.123] to that.
 
 In the cookbook's tables a stranger hardly looks strange: the plain distance to the nearest labelled row picks it
