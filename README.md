@@ -16,11 +16,14 @@ Real penguins, two columns: bill length and bill depth. 20 Adelies and 20 Chinst
 arrive. The baseline is more than 90% sure of a known species for 19 of them. The changed model says "neither" to
 15. (This is the first of five training runs each. In the other four the baseline is sure of all 20, and the changed
 model says "neither" to 15, 15, 14 and 17.) I picked this example because it can be drawn. With all four columns of
-the table the baseline is less sure of itself, so the comparison that counts is the next one.
+the table the baseline is sure and wrong less often, about none of the 20 in this first run and 61% on average over
+the five, and the changed model says "neither" to all of them. How often it happens depends on the table, so the
+comparison that counts is the next one.
 
 On 16 real tables that I had used for nothing else, the changed model picks out newcomers better on every one (AUROC
-.791 on average, against .694). The baseline is more than 90% sure of a wrong kind for 49% of them, the changed
-model for 9%. On the kinds it knows it is as accurate as before.
+.791 on average, against .694; 0.5 is a coin flip, 1 is perfect). The baseline is more than 90% sure of a wrong kind
+for 49% of them, the changed model for 9%. It still tells the two known kinds apart as well as before, but there is
+a price: it also calls 8% of their rows "neither".
 
 **[Drag the star yourself](https://pavanailabs.github.io/TabPFN-Door22/)**, both models run in your browser ·
 [notebook that trains both](third_bin.ipynb)
@@ -46,24 +49,29 @@ practice tables, from the same first weights, for the same 3,000 steps: about th
 The layers, the optimiser and its settings are the lesson's, plus the gradient clipping of the cookbook's
 from-scratch notebook. With width 96 and three layers (487,000 numbers) the network sits between the lesson's small
 and large models. The practice tables start from that notebook's random network too. There the kinds are slices of
-one random function. In mine every kind is a cloud of its own, and that turned out to matter: see [A word is not
-enough](#a-word-is-not-enough).
+one random function. In mine every kind is a cloud of its own.
+
+So two things differ from the course, the tables and the line, and neither is enough alone. Picking out newcomers,
+the cookbook's kind of table scores .695, the line alone .702, my tables alone .694, and both together .791. The
+baseline everywhere below is "my tables alone", so the two models I compare differ in the line and nothing else.
+More in [A word is not enough](#a-word-is-not-enough).
 
 ## How it compares
 
 16 real tables from OpenML, none of them used for any choice. The measures and six expectations were committed
 first, in [`TEST_PLAN.md`](TEST_PLAN.md). Five of the six held. Two kinds are labelled, 20 rows each. Then come 10
-new rows of each, and 10 of a third kind. 309 such tasks, 10 random draws each, five seeds per model.
+new rows of each, and 10 of a third kind. 309 such tasks, 10 random draws each, five seeds per model. Brackets hold
+95% intervals, from resampling the 16 tables.
 
-| | Picks out newcomers (AUROC) | Right answers | Sure and wrong about a newcomer | Right on the kinds it knows |
-|---|---:|---:|---:|---:|
-| baseline | .694 | 58.6% | 49.2% | 87.8% |
-| baseline, by its unused third output | .722 | 58.6% | 49.1% | 87.8% |
-| baseline, "neither" when it is unsure | .694 | 58.7% | 27.3% | 87.8% |
-| **one line changed** | .791 | 70.6% | 9.2% | 87.8% |
-| nearest neighbour | .773 | 68.4% |  |  |
-| Mahalanobis distance | .780 | 68.7% |  |  |
-| the cookbook's own nanoTabPFN | .633 | 54.9% | 16.8% | 82.3% |
+| | Picks out newcomers (AUROC) | Right answers | Right on known kinds | The same, if it must pick one | Sure and wrong about a newcomer |
+|---|---:|---:|---:|---:|---:|
+| baseline | .694 | 58.6% | 87.8% | 87.8% | 49.2% |
+| baseline, by its unused third output | .722 | 58.6% | 87.8% | 87.8% | 49.1% |
+| baseline, "neither" when it is unsure | .694 | 58.7% | 51.7% | 87.8% | 27.3% |
+| **one line changed** | .791 | 70.6% | 81.8% | 87.8% | 9.2% |
+| nearest neighbour | .773 | 68.4% | 80.5% |  |  |
+| Mahalanobis distance | .780 | 68.7% | 81.5% |  |  |
+| the cookbook's own nanoTabPFN | .633 | 54.9% | 82.3% | 82.3% | 16.8% |
 
 ![One line per table](figures/tables.png)
 
@@ -71,7 +79,7 @@ new rows of each, and 10 of a third kind. 309 such tasks, 10 random draws each, 
 |---|---|
 | It picks out newcomers better | **Yes.** AUROC .694 to .791, +.097 [+.076, +.123], better on 16 of 16 tables |
 | More so where the newcomer lies beyond the two known kinds than between them | **Yes.** +.204 [+.154, +.255] beyond, +.008 [-.027, +.039] between; difference +.196 [+.132, +.263] |
-| It costs no accuracy on the known kinds | **Yes.** 0.0 [-0.1, +0.1] points |
+| It tells the two known kinds apart as well as before, when it must pick one | **Yes.** 0.0 [-0.1, +0.1] points. With its real answer it is right on 81.8% of the known rows instead of 87.8%, because some go to the third bin |
 | It keeps up with the two distance checks | **Yes.** AUROC +.019 [-.001, +.037] against nearest neighbour, +.011 [-.003, +.028] against Mahalanobis |
 | The line alone is not enough: it gains less on the cookbook's kind of practice table | **Yes.** There the line brings +.007 [-.023, +.038]; my tables add +.090 [+.055, +.123] |
 | TabPFN-4 is sure and wrong about more than half of the newcomers, and 40 made-up strangers at least halve that | **No.** It is 48%, and 27% with them. The direction is right, the size is not |
@@ -86,7 +94,9 @@ Three more things the [report](results/report.md) shows:
 
 - The baseline has a third output too. It never learned to use it (about 1 new row in 10,000 gets more than 1%
   there), but the order of those tiny numbers says something: AUROC .722. Against that the gain is still +.069
-  [+.045, +.093]. The cookbook's own model has one as well: AUROC .733, better than the .633 of its doubt.
+  [+.045, +.093]. The cookbook's own model has one as well, and scores .733 by it, better than the .633 of its
+  doubt. That one did get a little practice: in 3.4% of the cookbook's tables a new row happens to be of a kind
+  without a labelled row.
 - Letting the baseline say "neither" whenever it is less than 98% sure, the best cut-off on my development tables,
   raises a false alarm for 48% of the known kinds. Being unsure is not the same as seeing a stranger.
 - The changed model knows itself better, but it is still too sure: 77% on average and right 70.6% of the time. The
@@ -146,8 +156,8 @@ around the labelled ones, labelled "neither".
 On 87 of the test's questions TabPFN-4 is more than 90% sure of a wrong kind for 48% of the newcomers, as often as
 my small baseline (49%). With the made-up rows that falls to 27%, and it picks out newcomers as well as my changed
 model (AUROC .789 and .789). So the trick helps, but less than I had predicted. My development tables were too kind
-to it: there the share fell from 72% to 18%. On the two kinds it knows, TabPFN-4 is right more often than my small
-model: 89.8% against 87.6%, and 88.6% with the made-up rows.
+to it: there the share fell from 72% to 18%. Made to pick one of the two known kinds, TabPFN-4 is right more often
+than my small model: 89.8% against 87.6%, and 88.6% with the made-up rows.
 
 That takes a few lines and no training (`with_strangers` in [`src/tabpfn4.py`](src/tabpfn4.py)). Made-up background
 rows are an old trick for classifiers. Here it is the same idea as the one-line change, moved from the practice
@@ -158,9 +168,9 @@ tables to yours.
 - It is no better at spotting strangers than a plain distance check. Against Mahalanobis distance the difference in
   AUROC is +.011 [-.003, +.028]. What the network adds is one answer for all three cases, with a probability and
   without a threshold to set, and slightly more right answers (70.6% against 68.7%).
-- It misses half of the newcomers: it says "neither" to 48% of them, and wrongly to 8% of the known kinds. On wine
-  grades, health risks, sleep states and volcano ratings, where one kind blends into the next, nothing in this test
-  is much better than a coin flip.
+- It misses half of the newcomers: it says "neither" to 48% of them. And it says so wrongly to 8% of the known rows,
+  so it is right on 81.8% of those, where the baseline is right on 87.8%. On wine grades, health risks, sleep states
+  and volcano ratings, where one kind blends into the next, nothing in this test is much better than a coin flip.
 - It expects strangers as often as it met them: one new row in three, as in this test. In a table with few strangers
   it would raise too many alarms. `--share` in `src/train.py` changes that, but then you have to train again.
 - Two known kinds, numbers only, and practice tables with 10 to 60 labelled rows and at most ten columns. Five of
