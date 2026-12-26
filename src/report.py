@@ -180,9 +180,9 @@ if __name__ == "__main__":
     text = "\n".join(out) + "\n"
     Path("results/report.md" if which == "test" else f"results/{which}.md").write_text(text)
     short = {BIG: "plain", TOLD: "strangers", "baseline": "baseline", "neither": "neither"}
-    plain = lambda frame, names={}: {names.get(k, k): row.dropna().round(4).to_dict() for k, row in frame.iterrows()}
+    plain = lambda frame, names={}: {names.get(k, k): row.dropna().round(6).to_dict() for k, row in frame.iterrows()}
     numbers |= {"tables": len(t), "tasks": len(one), "seeds": seeds, "means": plain(average(d, d.method.unique())),
-                "auroc": t[show].round(4).to_dict("index")}
+                "auroc": t[show].round(6).to_dict("index")}
     if big is not None:
         numbers["big"] = plain(average(big, list(short)), short) | {"count": asked}
     Path(f"results/{which}.json").write_text(json.dumps(numbers, default=float, allow_nan=False))
