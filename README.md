@@ -86,7 +86,7 @@ Three more things the [report](results/report.md) shows:
 
 - The baseline has a third output too. It never learned to use it (about 1 new row in 10,000 gets more than 1%
   there), but the order of those tiny numbers says something: AUROC .722. Against that the gain is still +.069
-  [+.045, +.093].
+  [+.045, +.093]. The cookbook's own model has one as well: AUROC .733, better than the .633 of its doubt.
 - Letting the baseline say "neither" whenever it is less than 98% sure, the best cut-off on my development tables,
   raises a false alarm for 48% of the known kinds. Being unsure is not the same as seeing a stranger.
 - The changed model knows itself better, but it is still too sure: 77% on average and right 70.6% of the time. The
@@ -172,17 +172,18 @@ Python 3.12 and [uv](https://github.com/astral-sh/uv). The weights and every sav
 
 ```
 make setup
-make report     # the tables and figures from the saved answers, no training and no key
+make report     # 1 minute: the tables and figures from the saved answers, no training and no key
 make demo       # the browser demo on http://localhost:8022
-make train      # both models, five seeds each
-make test       # score them on the 16 tables, fetched from OpenML
+make train      # 25 minutes: both models, five seeds each
+make test       # 3 minutes: score them on the 16 tables, fetched from OpenML
 ```
 
-Training one model took 119 to 211 seconds on the MacBook, depending on what else it was doing. The code uses a CUDA
-or Apple GPU if there is one, but I only timed the Mac. `make course` takes 10 minutes and `make bayes` about 20.
-`make extra` trains the models behind the last two figures of [Why it works](#why-it-works-zero-is-not-almost-zero)
-and [A word is not enough](#a-word-is-not-enough), 14 runs. `make tabpfn4` asks TabPFN-4 and needs a `TABPFN_TOKEN`
-in `.env`; it prints the cost and spends nothing until you add `GO=--go`.
+Training one model took 119 to 211 seconds on the MacBook, depending on what else it was doing, and doing it again
+on the same machine gives exactly the same weights. The code uses a CUDA or Apple GPU if there is one, but I only
+timed the Mac. `make course` takes 10 minutes and `make bayes` about 20. `make extra` trains the 14 models behind
+the rarer strangers in [Why it works](#why-it-works-zero-is-not-almost-zero) and the table in [A word is not
+enough](#a-word-is-not-enough). `make tabpfn4` asks TabPFN-4 and needs a `TABPFN_TOKEN` in `.env`; it prints the
+cost and spends nothing until you add `GO=--go`.
 
 | File | What it does |
 |---|---|
