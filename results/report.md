@@ -1,21 +1,21 @@
 # Results on 16 test tables
 
-309 tasks, 10 draws each. Averages over 5 seeds of baseline and neither, 3 on the cookbook's kind of table and one cookbook model, which practised on 3 columns only. Every table counts equally. Brackets hold 95% intervals, from resampling the tables 10,000 times. AUROC: 0.5 is a coin flip, 1 is perfect. Made by `src/report.py` from `results/answers/`.
+309 tasks, 10 draws each. Averages over 5 seeds of baseline and neither, 3 on the cookbook's kind of table and one cookbook model, which practised on 3 columns only. Every table counts equally. Brackets hold 95% intervals, from resampling the tables 10,000 times. AUROC: 0.5 is a coin flip, 1 is perfect. The last column was added after the test. Made by `src/report.py` from `results/answers/`.
 
-| | AUROC, newcomers | right answers | how sure, on average | right on known kinds | the same, if it must pick one | false alarms | newcomers caught | newcomers, sure and wrong |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| baseline | 0.694 | 58.6% | 87.8% | 87.8% | 87.8% | 0.0% | 0.0% | 49.2% |
-| baseline, "neither" when in doubt | 0.694 | 58.7% |  | 51.7% | 87.8% | 48.0% | 72.7% | 27.3% |
-| baseline, its third output | 0.722 | 58.6% | 87.8% | 87.8% | 87.8% | 0.0% | 0.0% | 49.1% |
-| **neither** | 0.791 | 70.6% | 77.5% | 81.8% | 87.8% | 8.1% | 48.3% | 9.2% |
-| baseline, cookbook's kind of table | 0.695 | 57.8% | 77.9% | 86.8% | 86.8% | 0.0% | 0.0% | 17.4% |
-| neither, cookbook's kind of table | 0.702 | 65.4% | 56.0% | 76.1% | 86.9% | 14.3% | 43.9% | 0.4% |
-| the cookbook's own model, its doubt | 0.633 | 54.9% | 76.9% | 82.3% | 82.3% | 0.0% | 0.0% | 16.8% |
-| the cookbook's own model, its third output | 0.733 | 54.9% | 75.9% | 82.3% | 82.3% | 0.0% | 0.1% | 14.7% |
-| nearest neighbour | 0.773 | 68.4% |  | 80.5% |  | 6.9% | 44.1% |  |
-| Mahalanobis | 0.780 | 68.7% |  | 81.5% |  | 6.4% | 43.1% |  |
-| local outlier factor | 0.742 | 65.4% |  | 79.8% |  | 7.2% | 36.6% |  |
-| isolation forest | 0.712 | 58.7% |  | 54.8% |  | 36.9% | 66.5% |  |
+| | AUROC, newcomers | right answers | how sure, on average | right on known kinds | the same, if it must pick one | false alarms | newcomers caught | newcomers, sure and wrong | known rows, sure and right |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| baseline | 0.694 | 58.6% | 87.8% | 87.8% | 87.8% | 0.0% | 0.0% | 49.2% | 67.7% |
+| baseline, "neither" when in doubt | 0.694 | 58.7% |  | 51.7% | 87.8% | 48.0% | 72.7% | 27.3% | 51.7% |
+| baseline, its third output | 0.722 | 58.6% | 87.8% | 87.8% | 87.8% | 0.0% | 0.0% | 49.1% | 67.7% |
+| **neither** | 0.791 | 70.6% | 77.5% | 81.8% | 87.8% | 8.1% | 48.3% | 9.2% | 41.9% |
+| baseline, cookbook's kind of table | 0.695 | 57.8% | 77.9% | 86.8% | 86.8% | 0.0% | 0.0% | 17.4% | 41.5% |
+| neither, cookbook's kind of table | 0.702 | 65.4% | 56.0% | 76.1% | 86.9% | 14.3% | 43.9% | 0.4% | 1.7% |
+| the cookbook's own model, its doubt | 0.633 | 54.9% | 76.9% | 82.3% | 82.3% | 0.0% | 0.0% | 16.8% | 34.1% |
+| the cookbook's own model, its third output | 0.733 | 54.9% | 75.9% | 82.3% | 82.3% | 0.0% | 0.1% | 14.7% | 32.6% |
+| nearest neighbour | 0.773 | 68.4% |  | 80.5% |  | 6.9% | 44.1% |  |  |
+| Mahalanobis | 0.780 | 68.7% |  | 81.5% |  | 6.4% | 43.1% |  |  |
+| local outlier factor | 0.742 | 65.4% |  | 79.8% |  | 7.2% | 36.6% |  |  |
+| isolation forest | 0.712 | 58.7% |  | 54.8% |  | 36.9% | 66.5% |  |  |
 
 "Its third output" is the probability a baseline gives to an answer that was never right, or hardly ever, while it practised. It stays close to zero, but its order says something. Against it the changed model gains +0.069 [+0.045, +0.093] AUROC. Against the third output of the cookbook's own model it gains +0.058 [+0.032, +0.086], ahead on 13 of 16 tables.
 
@@ -63,14 +63,14 @@ TabPFN-4 was asked about the first draw of each, as it is and with 40 made-up st
 
 87 questions, one draw each.
 
-| | AUROC, newcomers | right answers | how sure, on average | right on known kinds | the same, if it must pick one | false alarms | newcomers caught | newcomers, sure and wrong |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| TabPFN-4 | 0.723 | 59.9% | 86.7% | 89.8% | 89.8% | 0.0% | 0.0% | 47.6% |
-| baseline | 0.695 | 58.7% | 87.7% | 88.0% | 88.0% | 0.0% | 0.0% | 49.1% |
-| **neither** | 0.789 | 70.6% | 77.6% | 82.2% | 87.6% | 7.4% | 47.3% | 11.3% |
-| TabPFN-4 with 40 made-up strangers | 0.789 | 65.2% | 82.8% | 85.3% | 88.6% | 4.8% | 24.9% | 27.1% |
-| nearest neighbour | 0.770 | 67.5% |  | 80.5% |  | 5.9% | 41.6% |  |
-| Mahalanobis | 0.784 | 67.8% |  | 81.2% |  | 5.8% | 40.8% |  |
+| | AUROC, newcomers | right answers | how sure, on average | right on known kinds | the same, if it must pick one | false alarms | newcomers caught | newcomers, sure and wrong | known rows, sure and right |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| TabPFN-4 | 0.723 | 59.9% | 86.7% | 89.8% | 89.8% | 0.0% | 0.0% | 47.6% | 67.4% |
+| baseline | 0.695 | 58.7% | 87.7% | 88.0% | 88.0% | 0.0% | 0.0% | 49.1% | 67.2% |
+| **neither** | 0.789 | 70.6% | 77.6% | 82.2% | 87.6% | 7.4% | 47.3% | 11.3% | 42.2% |
+| TabPFN-4 with 40 made-up strangers | 0.789 | 65.2% | 82.8% | 85.3% | 88.6% | 4.8% | 24.9% | 27.1% | 59.3% |
+| nearest neighbour | 0.770 | 67.5% |  | 80.5% |  | 5.9% | 41.6% |  |  |
+| Mahalanobis | 0.784 | 67.8% |  | 81.2% |  | 5.8% | 40.8% |  |  |
 
 - neither minus TabPFN-4: AUROC +0.066 [+0.024, +0.114], right on known kinds if both must pick one -2.2 [-4.0, -0.7] points
 - neither minus TabPFN-4 with 40 made-up strangers: AUROC +0.000 [-0.021, +0.021], right on known kinds if both must pick one -1.1 [-2.3, +0.0] points
@@ -79,14 +79,14 @@ TabPFN-4 was asked about the first draw of each, as it is and with 40 made-up st
 
 Practice tables with a hidden kind, from none to all. 2 seeds each for those in between.
 
-| | AUROC, newcomers | right answers | how sure, on average | right on known kinds | the same, if it must pick one | false alarms | newcomers caught | newcomers, sure and wrong |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| none (baseline) | 0.694 | 58.6% | 87.8% | 87.8% | 87.8% | 0.0% | 0.0% | 49.2% |
-| 1% | 0.784 | 59.1% | 86.9% | 88.0% | 88.0% | 0.0% | 1.3% | 44.0% |
-| 3% | 0.789 | 60.1% | 85.7% | 87.8% | 87.9% | 0.1% | 4.6% | 37.2% |
-| 10% | 0.790 | 62.6% | 84.2% | 87.7% | 87.9% | 0.4% | 12.6% | 30.6% |
-| 30% | 0.791 | 66.2% | 82.2% | 86.9% | 87.9% | 1.3% | 24.9% | 21.6% |
-| all (neither) | 0.791 | 70.6% | 77.5% | 81.8% | 87.8% | 8.1% | 48.3% | 9.2% |
+| | AUROC, newcomers | right answers | how sure, on average | right on known kinds | the same, if it must pick one | false alarms | newcomers caught | newcomers, sure and wrong | known rows, sure and right |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| none (baseline) | 0.694 | 58.6% | 87.8% | 87.8% | 87.8% | 0.0% | 0.0% | 49.2% | 67.7% |
+| 1% | 0.784 | 59.1% | 86.9% | 88.0% | 88.0% | 0.0% | 1.3% | 44.0% | 67.4% |
+| 3% | 0.789 | 60.1% | 85.7% | 87.8% | 87.9% | 0.1% | 4.6% | 37.2% | 66.4% |
+| 10% | 0.790 | 62.6% | 84.2% | 87.7% | 87.9% | 0.4% | 12.6% | 30.6% | 64.5% |
+| 30% | 0.791 | 66.2% | 82.2% | 86.9% | 87.9% | 1.3% | 24.9% | 21.6% | 59.2% |
+| all (neither) | 0.791 | 70.6% | 77.5% | 81.8% | 87.8% | 8.1% | 48.3% | 9.2% | 41.9% |
 
 ## Every table (AUROC, newcomers)
 

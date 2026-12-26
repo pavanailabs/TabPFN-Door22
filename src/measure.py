@@ -33,6 +33,7 @@ def measures(score, answer, kind, p=None):
         out["certainty"] = p.max(-1).mean((1, 2))  # of its best answer; an honest model is right as often as it is sure
         out["known_right"] = share(p[..., :2].argmax(-1) == kind, ~new)  # when it must pick a known kind
         out["sure_and_wrong"] = share((answer != 2) & (p[..., :2].max(-1) > 0.9), new)
+        out["sure_and_right"] = share((answer == kind) & (p[..., :2].max(-1) > 0.9), ~new)
     return pd.DataFrame(out)
 
 

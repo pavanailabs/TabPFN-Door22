@@ -14,7 +14,7 @@ from measure import ANSWERS, RIVALS, UNSURE, arm, best_cutoff, by_table, every_m
 
 COLUMNS = {"auroc": "AUROC, newcomers", "right": "right answers", "certainty": "how sure, on average",
            "known_answer": "right on known kinds", "known_right": "the same, if it must pick one", "false_alarm": "false alarms",
-           "caught": "newcomers caught", "sure_and_wrong": "newcomers, sure and wrong"}
+           "caught": "newcomers caught", "sure_and_wrong": "newcomers, sure and wrong", "sure_and_right": "known rows, sure and right"}
 NAMES = {"neither": "**neither**", "baseline-unsure": 'baseline, "neither" when in doubt', "baseline-third": "baseline, its third output",
          "baseline-slices": "baseline, cookbook's kind of table", "neither-slices": "neither, cookbook's kind of table",
          "cookbook": "the cookbook's own model, its doubt", "cookbook-third": "the cookbook's own model, its third output"}
@@ -173,7 +173,7 @@ if __name__ == "__main__":
            + (f", {trained['neither-slices']} on the cookbook's kind of table" if "neither-slices" in trained else "")
            + (" and one cookbook model, which practised on 3 columns only" if "cookbook" in trained else "")
            + ". Every table counts equally. Brackets hold 95% intervals, from resampling the tables 10,000 times. "
-           "AUROC: 0.5 is a coin flip, 1 is perfect. Made by `src/report.py` from `results/answers/`.", "", *table(average(d, main)), "",
+           "AUROC: 0.5 is a coin flip, 1 is perfect. The last column was added after the test. Made by `src/report.py` from `results/answers/`.", "", *table(average(d, main)), "",
            "\"Its third output\" is the probability a baseline gives to an answer that was never right, or hardly ever, while it "
            f"practised. It stays close to zero, but its order says something. Against it the changed model gains {said(numbers['third'])} AUROC."]
     if "cookbook-third" in t:
