@@ -5,27 +5,25 @@ A nanoTabPFN that can say "neither". Entry for door 22 of the Advent of TabPFN-4
 Sprout's sorting machine has a bin for balls and a bin for blocks. Then a star turns up, and the machine says
 "block, 99% sure". Inside is a nanoTabPFN, a tiny neural network that reads a table in which some rows have a label
 and fills in the rest. In all the made-up tables it practised on, the right answer was one of the two labelled
-kinds, so it can't believe in anything else. The same thing happens when a new fault appears on a production line,
-or an unexpected species in a survey.
+kinds, so it can't believe in anything else.
 
 I changed one line of its training. In every practice table a third kind hides among the new rows, and nobody
 labelled it. The baseline skips those rows. The changed model has to answer "neither".
 
-![Two maps of the same penguins](figures/penguins.png)
+![Two maps of the same patients](figures/patients.png)
 
-Real penguins, two columns: bill length and bill depth. 20 Adelies and 20 Chinstraps are labelled. Then 20 Gentoos
-arrive. The baseline is more than 90% sure of a known species for 19 of them. The changed model says "neither" to
-15. (That is the first of five training runs each. The other four look much the same.)
+It matters outside the workshop too. These are blood tests of thyroid patients: 20 with a normal thyroid and 20 with
+an overactive one are labelled. Then patients with an underactive one arrive. The baseline calls all 20 of them
+normal and is more than 90% sure every time. The changed model says "neither" to all 20. The picture uses two of the
+five tests, the pair that shows it best. With all five, over ten random draws and five training runs, the baseline
+calls every one of these patients normal and is never less than 97% sure. The changed model says "neither" to 93% of
+them and is more than 90% sure of a wrong kind for 0.4%. (It is a teaching model, not a medical tool.)
 
-I picked this example because it can be drawn. With all four columns of the table the changed model says "neither"
-to every Gentoo, and the baseline goes wrong less often: it is sure and wrong about 61% of them over ten random
-draws and five training runs, and about none of the 20 in the draw that the notebook shows. So the comparison that
-counts is the next one.
-
-On 16 real tables that I had used for nothing else, the changed model picks out newcomers better on every one (AUROC
-.791 on average, against .694; 0.5 is a coin flip, 1 is perfect). The baseline is more than 90% sure of a wrong kind
-for 49% of them, the changed model for 9%. It still tells the two known kinds apart as well as before, but there is
-a price: it also calls 8% of their rows "neither".
+This is the table with the largest gain, picked after the test. The fair picture is the average over the 16 real
+tables that I had used for nothing else. There the changed model picks out newcomers better on every one (AUROC .791
+on average, against .694; 0.5 is a coin flip, 1 is perfect). The baseline is more than 90% sure of a wrong kind for
+49% of them, the changed model for 9%. It still tells the two known kinds apart as well as before, but there is a
+price: it also calls 8% of their rows "neither".
 
 **[Drag the star yourself](https://pavanailabs.github.io/TabPFN-Door22/)**, both models run in your browser ·
 [notebook that trains both](third_bin.ipynb)
@@ -97,6 +95,10 @@ had written that the baseline is unsure between the two kinds and sure beyond th
 both places (48% and 55% of the newcomers). But between the kinds its doubt still tells which rows are suspicious.
 Beyond them that doubt is little better than a coin flip.
 
+The blood tests show both sides. Patients with an underactive thyroid lie beyond the normal ones, away from the
+overactive ones. Label the two illnesses instead, let normal patients arrive, and the newcomers lie in between.
+There the baseline's doubt picks them out better than my changed model does (.995 against .901).
+
 Four more things the [report](results/report.md) shows:
 
 - Both networks have three outputs, one for each kind and one for "neither". The baseline never learned to use the
@@ -158,16 +160,25 @@ them. On the real tables it is less tidy: it says "neither" to 44% of the newcom
 
 ## The full-size TabPFN-4 has the same blind spot
 
-TabPFN-4 is the real thing, and I asked it the same question: which of these two kinds? So it picks one. I can't
+TabPFN-4 is the real thing, and I asked it the same question: which of these two kinds? So it picks one. Of the
+patients with an underactive thyroid it calls 10 of 10 normal and is never less than 99% sure (one draw). I can't
 retrain it. But it learns from the table it is given, so the strangers can go there: 40 made-up rows scattered
-around the labelled ones, labelled "neither".
+around the labelled ones, labelled "neither". Then it says "neither" to 9 of those patients.
+
+Real penguins show both. 20 Adelies and 20 Chinstraps are labelled, then 20 Gentoos arrive. First my two small
+models, then TabPFN-4 without and with the made-up rows:
+
+![Two maps of the same penguins](figures/penguins.png)
 
 ![TabPFN-4 with and without made-up strangers](figures/tabpfn4.png)
 
+(Again two columns, so that it can be drawn. With all four the small baseline goes wrong less often, on about 61% of
+the Gentoos over ten draws and five training runs.)
+
 On 87 of the test's questions TabPFN-4 is more than 90% sure of a wrong kind for 48% of the newcomers, as often as
 my small baseline (49%). With the made-up rows that falls to 27%, and it picks out newcomers as well as my changed
-model (AUROC .789 and .789). So the trick helps, but less than I had predicted. The penguins in the picture are one
-of my development tables, and those were too kind to it: there the share fell from 72% to 18%. On the test it says
+model (AUROC .789 and .789). So the trick helps, but less than I had predicted. The penguins are one of my
+development tables, and those were too kind to it: there the share fell from 72% to 18%. On the test it says
 "neither" to only 25% of the newcomers, my changed model to 47%. Made to pick one of the two known kinds, TabPFN-4
 is right more often than my small model: 89.8% against 87.6%, and 88.6% with the made-up rows.
 
@@ -259,4 +270,5 @@ Apache-2.0. The layer design follows [automl/nanoTabPFN](https://github.com/auto
 [cookbook](https://github.com/PriorLabs/tabpfn-cookbook) notebooks are fetched when needed and not copied;
 `random_network` and `slices` in `src/tables.py` follow the table maker of the from-scratch one. The real tables
 come from OpenML under their own licences. The repo holds only the few rows that the demo draws, from Palmer
-Penguins (CC0) and Iris (CC BY 4.0).
+Penguins (CC0), Iris (CC BY 4.0) and the [thyroid table](https://archive.ics.uci.edu/dataset/102/thyroid+disease) of
+Coomans and colleagues (CC BY 4.0).
