@@ -164,6 +164,19 @@ if __name__ == "__main__":
                    + f" | {percent(wrong.baseline)} | {percent(wrong.neither)} |")
         numbers[f"{p}_scores"] = {k: {"auroc": place[p][k].mean(), "sure_and_wrong": wrong[k]} for k in ("baseline", "neither")}
     out += ["", "The two columns on the right were not planned. I added them after the test, to check the reason I gave for the second expectation."]
+    if "neither-slices" in t:
+        says, parts = {p: by_table(d[d.place == p], "caught")["neither-slices"].mean() for p in place}, []
+        for p in ("between", "beyond"):
+            change = interval((place[p]["neither-slices"] - place[p]["baseline-slices"]).dropna())
+            parts.append(f"{p} the known kinds the line changes AUROC by {said(change)} and the model says \"neither\" to {percent(says[p])} of the newcomers")
+        numbers["slices_says"] = says
+        out += ["", f"The same split for practice on the cookbook's kind of table: {'; '.join(parts)}. Not planned either."]
+
+    m = average(d, ["baseline", "neither"])
+    lost, won = m.known_answer.baseline - m.known_answer.neither, m.caught.neither - m.caught.baseline
+    numbers["break_even"] = lost / (lost + won)
+    out += ["", f"A third of the new rows are newcomers here. If fewer than {percent(numbers['break_even'])} of them were, the baseline, which never "
+            "says \"neither\", would give more right answers than the changed model."]
 
     if big is not None:
         out += ["", "## The full-size TabPFN-4 on the same questions", "", f"{asked} questions, one draw each.", "",

@@ -35,6 +35,10 @@
 
 The two columns on the right were not planned. I added them after the test, to check the reason I gave for the second expectation.
 
+The same split for practice on the cookbook's kind of table: between the known kinds the line changes AUROC by -0.003 [-0.098, +0.104] and the model says "neither" to 62.0% of the newcomers; beyond the known kinds the line changes AUROC by -0.102 [-0.246, +0.018] and the model says "neither" to 29.8% of the newcomers. Not planned either.
+
+A third of the new rows are newcomers here. If fewer than 6.4% of them were, the baseline, which never says "neither", would give more right answers than the changed model.
+
 ## The full-size TabPFN-4 on the same questions
 
 24 questions, one draw each.

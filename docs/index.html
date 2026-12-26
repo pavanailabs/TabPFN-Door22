@@ -105,7 +105,7 @@ i.ring,i.full{width:15px;height:15px;border-radius:50%;flex:none}i.ring{border:3
   <section class="band why">
     <div>
       <h2>Zero is not the same as almost zero</h2>
-      <p>nanoTabPFN never trains on your table. It practises on made-up tables beforehand, and what it saw there decides what it can believe later.</p>
+      <p>nanoTabPFN never trains on your table. It practises on made-up tables beforehand, and what it saw there decides what it can believe later. The papers call that its prior.</p>
       <p>This map is no network. It is Bayes' rule worked out by hand for a small world, and a nanoTabPFN trained in that world gives the same answer 99% of the time. How often did a stranger turn up in practice?</p>
       <label class="slide" for="share">Practice tables with a stranger: <output id="share-says"></output></label>
       <input type="range" id="share" min="0" max="5" step="1" value="0">
@@ -144,9 +144,9 @@ i.ring,i.full{width:15px;height:15px;border-radius:50%;flex:none}i.ring{border:3
   <section class="band end">
     <h2>What it cannot do</h2>
     <ul id="limits">
-      <li>If the newcomer looks like a known kind in every column, no model can see it, and this one doesn't either.</li>
+      <li>If the newcomer looks just like a known kind, no model can see it.</li>
       <li id="misses"></li>
-      <li>A simple distance check picks out newcomers about as well. What the change adds is the kind and "neither" in one answer, with no threshold to set.</li>
+      <li>A simple distance check picks out newcomers about as well. What the network adds is a probability for each answer, with no threshold to set.</li>
       <li>It knows two kinds at a time, and it practised on tables with at most ten columns and sixty labelled rows. It is a teaching model.</li>
     </ul>
     <p>Everything on this page runs in your browser: 487,000 numbers per model, and a forward pass in 200 lines of C. <a href="https://github.com/pavanailabs/TabPFN-Door22">Code, weights, test plan and report</a>.</p>
