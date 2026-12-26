@@ -64,7 +64,7 @@ More in [A word is not enough](#a-word-is-not-enough).
 16 real tables from OpenML, none of them used for any choice. The measures and six expectations were committed
 first, in [`TEST_PLAN.md`](TEST_PLAN.md). Five of the six held. (The first plan had 18 tables. I took two out before
 the test, because their kinds had been computed from their own columns. Scored afterwards, they would have raised
-the gain below from +.097 to +.116.)
+the gain from +.097 to +.116. The [report](results/report.md) has their scores.)
 
 Two kinds are labelled, 20 rows each. Then come 10 new rows of each, and 10 of a third kind. 309 such tasks, 10
 random draws each, five seeds per model. Brackets hold 95% intervals, from resampling the 16 tables.
@@ -102,9 +102,10 @@ Four more things the [report](results/report.md) shows:
 - Both networks have three outputs, one for each kind and one for "neither". The baseline never learned to use the
   third (about 1 new row in 10,000 gets more than 1% there), but the order of those tiny numbers says something:
   AUROC .722. Against that the gain is still +.069 [+.045, +.093].
-- The cookbook's own model, trained by its unchanged notebook, picks out newcomers better by its third output than
-  by its doubt. That output did get a little practice: in 3.4% of the cookbook's tables a new row happens to be of a
-  kind without a labelled row. (This model has only ever seen three columns, so it is no fair rival on accuracy.)
+- The cookbook's own model, trained by its unchanged notebook, picks out newcomers better by its third output (.733)
+  than by its doubt (.633). Against that output my changed model gains +.058 [+.032, +.086] and is ahead on 13 of 16
+  tables. The output did get a little practice: in 3.4% of the cookbook's tables a new row happens to be of a kind
+  without a labelled row. (This model has only ever seen three columns, so it is no fair rival on accuracy.)
 - Letting the baseline say "neither" whenever it is less than 98% sure, the best cut-off on my development tables,
   raises a false alarm for 48% of the known rows. Being unsure is not the same as seeing a stranger.
 - The changed model knows itself better, but it is still too sure: 77% on average and right 70.6% of the time. The
