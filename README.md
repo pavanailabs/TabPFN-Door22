@@ -15,11 +15,12 @@ labelled it. The baseline skips those rows. The changed model has to answer "nei
 
 Real penguins, two columns: bill length and bill depth. 20 Adelies and 20 Chinstraps are labelled. Then 20 Gentoos
 arrive. The baseline is more than 90% sure of a known species for 19 of them. The changed model says "neither" to
-15. (This is the first of five training runs each. In the other four the baseline is sure of all 20, and the changed
-model says "neither" to 15, 15, 14 and 17.) I picked this example because it can be drawn. With all four columns of
-the table the baseline is sure and wrong less often: about 61% of the Gentoos over ten random draws and the five
-training runs, and about none of the 20 in the draw that the notebook shows. The changed model says "neither" to
-every one. How often the baseline goes wrong depends on the table, so the comparison that counts is the next one.
+15. (That is the first of five training runs each. The other four look much the same.)
+
+I picked this example because it can be drawn. With all four columns of the table the changed model says "neither"
+to every Gentoo, and the baseline goes wrong less often: it is sure and wrong about 61% of them over ten random
+draws and five training runs, and about none of the 20 in the draw that the notebook shows. So the comparison that
+counts is the next one.
 
 On 16 real tables that I had used for nothing else, the changed model picks out newcomers better on every one (AUROC
 .791 on average, against .694; 0.5 is a coin flip, 1 is perfect). The baseline is more than 90% sure of a wrong kind
