@@ -56,8 +56,9 @@ So the baseline isn't broken. It is right, about a world without strangers.
 
 The practice tables know which rows are strangers, and the baseline is told to skip them. In
 [`src/train.py`](src/train.py) it is one line with a switch, so both models run the same code on the same practice
-tables, from the same first weights, for the same 3,000 steps: about three minutes each on a MacBook Pro (M5 Pro).
-The network and its training settings are the course's, in a size between the lesson's small and large models.
+tables, from the same first weights, for the same 3,000 steps: about three minutes each on a MacBook Pro (M5 Pro) or
+a free Colab GPU (T4). The network and its training settings are the course's, in a size between the lesson's small
+and large models.
 
 ![Both models while they practise, from the video](figures/practice.gif)
 
@@ -159,7 +160,8 @@ make test       # 3 minutes: score them on the 16 tables, fetched from OpenML
 ```
 
 Training again on the same machine gives exactly the same weights. The code uses a CUDA or Apple GPU if there is
-one, but I only timed the Mac.
+one. The times above are from the Mac. The [notebook](third_bin.ipynb) trains one pair, and all of it runs in about
+six minutes on Colab's free T4.
 
 More: [every number with its interval](results/report.md) · [the test plan](TEST_PLAN.md) · [details, other
 baselines, and what I tried on the way](DETAILS.md)

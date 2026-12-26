@@ -93,9 +93,11 @@ from-scratch notebook. With width 96 and three layers (487,000 numbers) the netw
 and large models. The practice tables start from that notebook's random network. There the kinds are slices of one
 random function. In mine every kind is a cloud of its own.
 
-Training one model took 119 to 211 seconds on the MacBook, depending on what else it was doing. `make course` runs
-the course's two notebooks as published (10 minutes, output in [`results/course`](results/course)). `make bayes`
-trains the networks of the small world (about 20 minutes). `make extra` trains the 14 models behind the rarer
+Training one model took 119 to 211 seconds on the MacBook, depending on what else it was doing, and 162 to 165
+seconds on Colab's free T4. Another GPU gives slightly different weights: trained there, seed 0 averages .786
+(baseline) and .921 (changed) on the five development tables, against .806 and .921 on the MacBook. `make course`
+runs the course's two notebooks as published (10 minutes, output in [`results/course`](results/course)). `make
+bayes` trains the networks of the small world (about 20 minutes). `make extra` trains the 14 models behind the rarer
 strangers and the cookbook's kind of table. After that and `make course`, `make test ALL=1` scores them too.
 
 | File | What it does |
