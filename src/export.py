@@ -10,6 +10,7 @@ import torch
 from realdata import DEVELOPMENT, load
 
 DOCS = Path("docs")
+TABLES = DEVELOPMENT | {"thyroid tests": 40682}  # the last one is a test table, added to the demo after the test
 
 
 def model(source, name):
@@ -21,7 +22,7 @@ def model(source, name):
 
 def example(table, columns, axes, known, newcomer, names=None, count=20, seed=3):
     """Two columns of a real table: `count` labelled rows of each known kind and `count` newcomers."""
-    x, y, kinds, found = load(DEVELOPMENT[table])
+    x, y, kinds, found = load(TABLES[table])
     rng = np.random.default_rng(seed)
     where = [found.index(c) for c in columns]
 
@@ -36,8 +37,11 @@ def example(table, columns, axes, known, newcomer, names=None, count=20, seed=3)
 def examples():
     bill = ("penguins", ("culmen_length_mm", "culmen_depth_mm"), ("bill length, mm", "bill depth, mm"))
     petal = ("iris", ("petallength", "petalwidth"), ("petal length, cm", "petal width, cm"))
+    blood = ("thyroid tests", ("3", "6"), ("thyroxin in the blood", "rise of TSH after an injection"))
+    thyroid = {"1": "Normal", "2": "Overactive", "3": "underactive"}  # from UCI's new-thyroid.names, OpenML only has the numbers
     short = {f"Iris-{k}": k.capitalize() for k in ("setosa", "versicolor", "virginica")}
     return [
+        example(*blood, ("1", "2"), "3", thyroid),
         example(*bill, ("Adelie", "Chinstrap"), "Gentoo"),
         example(*bill, ("Chinstrap", "Gentoo"), "Adelie"),
         example(*bill, ("Adelie", "Gentoo"), "Chinstrap"),
