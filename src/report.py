@@ -99,6 +99,7 @@ def expectations(d, big):
                      f"{percent(after)}. AUROC {said(n['told'])}. " + verdict(before > 0.5 and after <= before / 2 and n["told"][0] > 0))
     else:
         lines.append(f"6. Not run: the answers of {BIG} are missing.")
+    n["verdicts"] = [line.rsplit("**", 2)[1] if line.endswith("**") else "Not run." for line in lines]
     return lines, n, place
 
 
