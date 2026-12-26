@@ -88,8 +88,8 @@ def patients():
 
 
 def tabpfn4():
-    saved = np.load("results/answers/tabpfn4-map.npz")
-    two_maps("tabpfn4", ("TabPFN-4", "With strangers in its table"), (saved["plain"], saved["told"]), (None, saved["strangers"]), (96, 72))
+    saved = np.load("results/answers/tabpfn4-patients.npz")
+    two_maps("tabpfn4", ("TabPFN-4", "With strangers in its table"), (saved["plain"], saved["told"]), (None, saved["strangers"]), (96, 72), "thyroid tests")
 
 
 def practice():

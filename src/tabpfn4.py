@@ -2,7 +2,7 @@
 
     python src/tabpfn4.py test --go                 as it is: two known kinds
     python src/tabpfn4.py test --strangers 40 --go  with 40 made-up rows labelled "neither" in its table
-    python src/tabpfn4.py map --go                  both ways, on the penguins of the README's first figure
+    python src/tabpfn4.py map --go                  both ways, on the patients of the README's first figure
 
 Needs TABPFN_TOKEN in .env and costs 12,000 API tokens per question. Without --go it only prints the
 number of questions and the estimate. Answers already in the results file are not asked again.
@@ -58,16 +58,16 @@ def ask(key, rows, labels, kind, strangers):
                          "p_a": p[:, 0], "p_b": p[:, 1], "p_neither": p[:, 2]})
 
 
-def penguin_map(go, key=(42585, 0, 1, 2)):
+def patient_map(go, key=(40682, 0, 1, 2)):
     from figures import first_example, grid
 
-    known, labels, new, view, _ = first_example()
+    known, labels, new, view, _ = first_example("thyroid tests")
     rows = np.concatenate([new, grid(view, 96, 72)])
     price = estimate_cost(*with_strangers(known, labels, 40, key)[:1], rows, model_version="v4", n_estimators=None).estimated_cost
     print("2 questions, about", f"{2 * price:,}", "tokens")
     if go:
         made_up = with_strangers(known, labels, 40, key)[0][len(known):]
-        np.savez_compressed("results/answers/tabpfn4-map.npz", strangers=made_up, plain=probabilities(known, labels, rows, 0, key),
+        np.savez_compressed("results/answers/tabpfn4-patients.npz", strangers=made_up, plain=probabilities(known, labels, rows, 0, key),
                             told=probabilities(known, labels, rows, 40, key))
 
 
@@ -81,7 +81,7 @@ if __name__ == "__main__":
     load_dotenv()
     set_access_token(os.environ["TABPFN_TOKEN"])
     if args.which == "map":
-        raise SystemExit(penguin_map(args.go))
+        raise SystemExit(patient_map(args.go))
     path = Path(f"results/answers/tabpfn4{'-strangers' if args.strangers else ''}-{args.which}.csv")
     asked = set(map(tuple, pd.read_csv(path)[KEYS].drop_duplicates().to_numpy())) if path.exists() else set()
     todo = [q for q in questions(args.which, args.most) if q[0] not in asked]
