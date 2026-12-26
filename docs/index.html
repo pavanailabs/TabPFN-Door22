@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2300806a' d='M16 2l4.2 9.4 10.2 1.1-7.6 6.9 2.1 10L16 24.300l-8.900 5.100 2.100-10L1.600 12.500l10.200-1.100z'/%3E%3C/svg%3E">
+<title>The third bin</title>
+<meta name="description" content="Two tiny TabPFNs trained on the same made-up tables. One of them was told that a toy can belong in neither bin. Drag the star and compare.">
+<meta property="og:title" content="The third bin: a nanoTabPFN that can say neither">
+<meta property="og:description" content="Two tiny TabPFNs trained on the same made-up tables, one line apart. Drag the star and compare.">
+<meta property="og:image" content="https://pavanailabs.github.io/TabPFN-Door22/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#141414);--ink:light-dark(#191919,#efefef);--soft:light-dark(#5f5f5f,#a6a6a6);--line:light-dark(#dcdcdc,#3a3a3a);
+  --paper:light-dark(#f3f3f1,#202020);--dot:light-dark(#c9c9c4,#444);
+  --blue-field:light-dark(#9dc8f7,#1d4f8f);--orange-field:light-dark(#ffc09c,#8c451d);
+  --blue:light-dark(#1b64be,#6aabf1);--orange:light-dark(#cf4a0c,#f58b55);--star:light-dark(#00806a,#19d3b0);--ring:light-dark(#fff,#141414);
+  --button:light-dark(#efefed,#2a2a2a);--shade:light-dark(#fbfbfa,#1a1a1a);--track:light-dark(#d4d4d0,#4a4a4a);--grey:light-dark(#7d7d78,#9a9a95);--between:light-dark(#8fcfc1,#1c6a5b)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.says{font-family:Fredoka,"Nunito Sans",system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,54px)}
+h2{font-size:clamp(25px,3vw,34px)}
+p{margin:0;max-width:66ch}
+a{color:inherit;text-underline-offset:3px}
+.band{padding-inline:max(16px,calc((100vw - 1200px)/2))}
+header{padding-block:clamp(20px,3vw,40px) clamp(14px,2vw,24px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:end}
+header p{font-size:18px;color:var(--soft);grid-column:1}
+header nav{grid-column:2;grid-row:1/3;display:flex;gap:20px;font-weight:600}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+figure{margin:0}
+figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;font-weight:700}
+figcaption .says{font-size:clamp(18px,2.1vw,25px);text-align:right}
+canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:14px;touch-action:none;cursor:grab;background:var(--paper)}
+canvas:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;padding-block:16px 8px;align-items:center}
+button,select{font:600 16px/1 "Nunito Sans",system-ui,sans-serif;color:var(--ink);background:var(--button);border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}
+select{appearance:none;padding-right:38px;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 21px) 19px,calc(100% - 15px) 19px;background-size:6px 6px;background-repeat:no-repeat;max-width:100%}
+.pick{display:flex;background:var(--button);border-radius:999px}
+.pick label{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font-weight:600;cursor:pointer}
+.pick input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pick label:has(:checked){background:var(--ink);color:var(--bg)}
+.pick label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.pick svg{width:16px;height:16px;flex:none}
+.hint{color:var(--soft);font-size:15px;padding-bottom:clamp(28px,4vw,56px)}
+.why{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,64px);align-items:center;background:var(--shade);padding-block:clamp(32px,5vw,72px)}
+.why>div{display:grid;gap:16px}
+.plain{background:none}
+#formula{cursor:default}
+.slide{font-weight:700;padding-top:8px}
+.slide output{font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;display:block}
+.means{min-height:3.1em}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--track)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--ink)}
+.tables{padding-block:clamp(32px,5vw,72px);display:grid;gap:16px}
+.key{display:flex;flex-wrap:wrap;gap:8px 28px;font-weight:600;font-size:15px}.key span{display:flex;align-items:center;gap:9px}
+i.ring,i.full{width:15px;height:15px;border-radius:50%;flex:none}i.ring{border:3px solid var(--grey);background:var(--bg)}i.full{background:var(--star)}i.tick{width:3px;height:17px;background:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 108px;gap:16px;align-items:center;min-height:31px;border-radius:8px}
+.row:hover{background:var(--shade)}
+.row b{font-weight:600;font-size:15px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row output{font-size:15px;font-variant-numeric:tabular-nums;color:var(--soft)}
+.track{position:relative;height:31px;background:linear-gradient(var(--line),var(--line)) 50%/2px 100% no-repeat}
+.track *{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.track u{height:4px;transform:translateY(-50%);background:var(--between)}
+.scale{color:var(--soft);font-size:14px}.scale .track{background:none;height:22px}.scale span{white-space:nowrap}
+.bars{display:grid;gap:22px}.bars b{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}.bars b span{font-family:Fredoka,sans-serif;font-weight:600;font-size:26px}
+.bars div div{height:22px;border-radius:0 6px 6px 0;background:var(--grey);min-width:4px}.bars .mine div{background:var(--star)}
+.end{padding-block:clamp(32px,5vw,64px);display:grid;gap:16px}.end ul{margin:0;padding-left:1.2em;max-width:70ch;display:grid;gap:8px}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,104px) minmax(0,1fr) 84px;gap:10px}.row b,.row output{font-size:13px}.why{grid-template-columns:1fr}.maps{grid-template-columns:1fr;gap:16px}header{grid-template-columns:1fr}header nav{grid-row:auto;grid-column:1}canvas{aspect-ratio:4/2.7}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>The third bin</h1>
+  <p>Two tiny TabPFNs, trained on the same made-up tables. In practice, one of them was told that a toy can belong in neither bin. Drag the star around and see what each one makes of it.</p>
+  <nav><a href="https://github.com/pavanailabs/TabPFN-Door22">Code</a></nav>
+</header>
+<main>
+  <section class="band">
+    <div class="maps">
+      <figure><figcaption>Baseline nanoTabPFN <output class="says" id="says-baseline"></output></figcaption><canvas id="baseline" tabindex="0" aria-label="Map of the unchanged model's answers. Arrow keys move the star."></canvas></figure>
+      <figure><figcaption>One line changed <output class="says" id="says-neither"></output></figcaption><canvas id="neither" tabindex="0" aria-label="Map of the changed model's answers. Arrow keys move the star."></canvas></figure>
+    </div>
+    <div class="tools">
+      <select id="example" aria-label="Example"></select>
+      <div class="pick" role="radiogroup" aria-label="What a tap adds">
+        <label><input type="radio" name="add" value="0" id="add-blue"><svg viewBox="-8 -8 16 16"><circle r="7" fill="var(--blue)"/></svg><span id="name-0">Blue</span></label>
+        <label><input type="radio" name="add" value="1" id="add-orange"><svg viewBox="-8 -8 16 16"><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" fill="var(--orange)"/></svg><span id="name-1">Orange</span></label>
+        <label><input type="radio" name="add" value="2" id="add-star" checked><svg viewBox="-8 -8 16 16"><path id="star-icon" fill="var(--star)"/></svg><span id="name-2">Stranger</span></label>
+      </div>
+      <button id="undo">Undo</button>
+      <button id="again">Start again</button>
+    </div>
+    <p class="hint">Drag anything. Tap an empty spot to add the toy you picked. The models see only the blue and orange toys as labelled rows; stars are new rows, and nobody has told them what a star is. "Sure" means over 90%.</p>
+  </section>
+
+  <section class="band why">
+    <div>
+      <h2>Zero is not the same as almost zero</h2>
+      <p>nanoTabPFN never trains on your table. It practises on made-up tables beforehand, and what it saw there decides what it can believe later.</p>
+      <p>This map is no network. It is Bayes' rule worked out by hand for a small world, and a nanoTabPFN trained in that world gives the same answer 99% of the time. How often did a stranger turn up in practice?</p>
+      <label class="slide" for="share">Practice tables with a stranger: <output id="share-says"></output></label>
+      <input type="range" id="share" min="0" max="5" step="1" value="0">
+      <p id="share-means" class="means"></p>
+    </div>
+    <canvas id="formula" aria-label="Map of the exact answers for the chosen share"></canvas>
+  </section>
+
+  <section class="band why plain">
+    <div>
+      <h2>A word is not enough</h2>
+      <p>The line gives the model a word for strangers. The practice tables teach it what the word means.</p>
+      <p>This is the same line again, with the same toys as above, but after practice on the cookbook's kind of table. There, all kinds are slices of one cloud, so a stranger hardly looks strange. The model learned to be careful, and says "neither" between the piles. Beyond them it still picks blue or orange.</p>
+      <p id="word-score"></p>
+    </div>
+    <figure><figcaption>Same line, other practice <output class="says" id="says-sliced"></output></figcaption><canvas id="sliced" tabindex="0" aria-label="Map of the model that practised on the cookbook's kind of table. Arrow keys move the star."></canvas></figure>
+  </section>
+
+  <section class="band tables">
+    <h2 id="tables-title"></h2>
+    <p>Two kinds are labelled, a third turns up. How well does each model pick out the newcomers? A half is a coin flip, one is perfect. The test was planned before it was run, and none of these tables was used to choose anything.</p>
+    <div class="key"><span><i class="ring"></i>Baseline</span><span><i class="full"></i>One line changed</span><span><i class="tick"></i>Best simple distance check</span></div>
+    <div id="rows" class="rows"></div>
+    <p id="where"></p>
+  </section>
+
+  <section class="band why big">
+    <div>
+      <h2>The full-size TabPFN has the same blind spot</h2>
+      <p>TabPFN-4 tells the two known kinds apart better than my small models. But ask it to choose between two and it will choose, even when the row is neither. I can't retrain it. I can put strangers in its table instead: 40 made-up rows, labelled "neither". That helps, though less than I had predicted.</p>
+      <p class="means">Share of newcomers that each model gives to a known kind with more than 90% certainty, on the same <span id="big-count"></span> questions.</p>
+    </div>
+    <div id="bars" class="bars"></div>
+  </section>
+
+  <section class="band end">
+    <h2>What it cannot do</h2>
+    <ul id="limits">
+      <li>If the newcomer looks like a known kind in every column, no model can see it, and this one doesn't either.</li>
+      <li id="misses"></li>
+      <li>A simple distance check picks out newcomers about as well. What the change adds is the kind and "neither" in one answer, with no threshold to set.</li>
+      <li>It knows two kinds at a time, and it practised on tables with at most ten columns and sixty labelled rows. It is a teaching model.</li>
+    </ul>
+    <p>Everything on this page runs in your browser: 487,000 numbers per model, and a forward pass in 200 lines of C. <a href="https://github.com/pavanailabs/TabPFN-Door22">Code, weights, test plan and report</a>.</p>
+  </section>
+</main>
+<script type="module">
+import { loadNano } from './nano.js';
+
+const $ = id => document.getElementById(id), get = async (url, as) => (await fetch(url))[as]();
+const [wasm, data, ...weights] = await Promise.all([get('nano.wasm', 'arrayBuffer'), get('data.json', 'json'), get('baseline.bin', 'arrayBuffer'), get('neither.bin', 'arrayBuffer')]);
+const names = ['baseline', 'neither'], maps = [...names, 'sliced'];  // the third map comes later
+const models = await Promise.all(names.map((n, i) => loadNano(wasm, data[n], weights[i])));
+
+const star = (r, n = 5) => Array.from({ length: 2 * n }, (_, i) => { const a = Math.PI * (i / n - .5), s = i % 2 ? r * .5 : r; return [s * Math.cos(a), s * Math.sin(a)]; });
+$('star-icon').setAttribute('d', 'M' + star(8).map(p => p.map(v => v.toFixed(2)).join()).join('L') + 'Z');
+
+const toys = {
+  title: 'Two piles of toys', axes: ['', ''], known: ['Blue', 'Orange'], newcomer: 'stranger', view: [0, 10, 0, 7.5],
+  rows: [[[1.7, 5.2], [2.3, 4.6], [2.6, 5.6], [1.9, 4.1], [3.1, 4.9], [2.2, 6.0], [3.4, 5.6], [2.8, 4.0], [1.4, 4.7], [3.0, 6.2]],
+         [[6.0, 3.2], [6.7, 2.6], [5.6, 2.5], [6.4, 3.9], [7.2, 3.3], [5.4, 3.5], [6.9, 2.0], [6.1, 1.8], [7.4, 2.6], [5.2, 2.9]]],
+  new: [[9.3, 1.0]],
+};
+const real = data.examples.map(e => {
+  const all = [...e.rows.flat(), ...e.new], span = k => { const v = all.map(r => r[k]), a = Math.min(...v), b = Math.max(...v), m = (b - a) * .12; return [a - m, b + m]; };
+  return { ...e, title: `${e.table[0].toUpperCase() + e.table.slice(1)}: ${e.newcomer} arrives`, view: [...span(0), ...span(1)] };
+});
+const examples = [toys, ...real];
+$('example').innerHTML = examples.map((e, i) => `<option value="${i}">${e.title}</option>`).join('');
+
+let now, known, strangers, history;
+const copy = () => ({ known: known.map(t => ({ ...t })), strangers: strangers.map(t => ({ ...t })) });
+function open(i) {
+  now = examples[i];
+  known = now.rows.flatMap((rows, k) => rows.map(([x, y]) => ({ x, y, k })));
+  strangers = now.new.map(([x, y]) => ({ x, y, k: 2 }));
+  history = [];
+  now.known.forEach((n, k) => $('name-' + k).textContent = n);
+  $('name-2').textContent = now.newcomer[0].toUpperCase() + now.newcomer.slice(1);
+  learn();
+}
+
+// ---- asking the models
+const fields = names.map(() => null);
+let job = 0, third = false;  // the third map only works while it is on screen
+const live = () => names.map((_, i) => i).filter(i => i < 2 || third);
+function learn() {  // a labelled toy changed: new context, new map, coarse first
+  const those = live(), rough = grid(18, 13, 0, 18 * 13), mine = ++job;
+  for (const i of those) { models[i].context(known.map(t => [t.x, t.y]), known.map(t => t.k)); fields[i] = { w: 18, h: 13, p: models[i].predict(rough) }; }
+  judge();
+  const w = 80, h = 60, fine = names.map(() => new Float32Array(3 * w * h));
+  let at = 0;
+  const step = () => {
+    if (mine !== job) return;
+    const n = Math.min(320, w * h - at), points = grid(w, h, at, n);
+    for (const i of those) fine[i].set(models[i].predict(points), 3 * at);
+    at += n;
+    if (at < w * h) return void setTimeout(step);
+    for (const i of those) fields[i] = { w, h, p: fine[i] };
+    draw();
+  };
+  setTimeout(step, 90);
+}
+function grid(w, h, from, n) {
+  const [x0, x1, y0, y1] = now.view, out = new Float32Array(2 * n);
+  for (let i = 0; i < n; i++) {
+    const k = from + i;
+    out[2 * i] = x0 + (x1 - x0) * (k % w) / (w - 1);
+    out[2 * i + 1] = y1 - (y1 - y0) * Math.floor(k / w) / (h - 1);
+  }
+  return out;
+}
+function judge() {
+  const flat = strangers.flatMap(t => [t.x, t.y]);
+  for (const i of live()) {
+    const out = $('says-' + names[i]);
+    if (!strangers.length) { out.textContent = ''; continue; }
+    const p = models[i].predict(flat), n = strangers.length;
+    if (n === 1) {
+      const best = p.indexOf(Math.max(...p)), sure = Math.min(99, Math.round(100 * p[best]));
+      out.textContent = `${[...now.known, 'Neither'][best]}, ${sure}% sure`;
+    } else {
+      let sure = 0, none = 0;
+      for (let r = 0; r < n; r++) { sure += Math.max(p[3 * r], p[3 * r + 1]) > .9; none += p[3 * r + 2] > Math.max(p[3 * r], p[3 * r + 1]); }
+      out.textContent = `Sure and wrong: ${sure} of ${n}` + (i ? `. Neither: ${none}` : '');
+    }
+  }
+  draw();
+}
+
+// ---- drawing
+const probe = document.createElement('i'), ink = {};
+document.body.append(probe);
+const channels = v => { probe.style.color = `var(--${v})`; return getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number); };
+function colours() { for (const v of ['paper', 'dot', 'blue-field', 'orange-field', 'blue', 'orange', 'star', 'ring', 'ink', 'soft']) ink[v] = channels(v); }
+const css = v => `rgb(${ink[v].join()})`;
+const small = document.createElement('canvas');
+
+function draw() {
+  names.forEach((name, i) => fields[i] && paint($(name), fields[i], now.view, now.axes, [...known, ...strangers], strangers.length === 1));
+  formula();
+}
+function paint(c, { w, h, p }, view, axes, all, alone) {
+  const g = c.getContext('2d'), s = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+  if (!W) return;
+  if (c.width !== Math.round(W * s) || c.height !== Math.round(H * s)) { c.width = Math.round(W * s); c.height = Math.round(H * s); }
+  g.setTransform(s, 0, 0, s, 0, 0);
+  small.width = w; small.height = h;
+  const image = new ImageData(w, h);
+  for (let k = 0; k < w * h; k++) {
+    for (let j = 0; j < 3; j++) image.data[4 * k + j] = p[3 * k] * ink['blue-field'][j] + p[3 * k + 1] * ink['orange-field'][j] + p[3 * k + 2] * ink.paper[j];
+    image.data[4 * k + 3] = 255;
+  }
+  small.getContext('2d').putImageData(image, 0, 0);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(small, .5, .5, w - 1, h - 1, 0, 0, W, H);
+  const at = (x, y) => {  // probability of "neither" at a pixel
+    const u = x / W * (w - 1), v = y / H * (h - 1), a = Math.min(w - 2, u | 0), b = Math.min(h - 2, v | 0), q = (m, n) => p[3 * (n * w + m) + 2];
+    return (q(a, b) * (1 - u + a) + q(a + 1, b) * (u - a)) * (1 - v + b) + (q(a, b + 1) * (1 - u + a) + q(a + 1, b + 1) * (u - a)) * (v - b);
+  };
+  g.fillStyle = css('dot');
+  for (let y = 10; y < H; y += 20) for (let x = 10 + (y / 20 & 1) * 10; x < W; x += 20) {
+    const r = 3.2 * Math.max(0, at(x, y) - .35);
+    if (r > .1) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  }
+  g.fillStyle = css('soft'); g.font = '600 13px "Nunito Sans", sans-serif';
+  g.textAlign = 'right'; g.fillText(axes[0], W - 12, H - 10);
+  g.save(); g.translate(17, 12); g.rotate(-Math.PI / 2); g.fillText(axes[1], 0, 0); g.restore();
+  for (const t of all) toy(g, t, ...pixel(t, view, W, H), t.k < 2 ? 7.5 : alone ? 17 : 9.5);
+}
+function toy(g, t, x, y, r) {
+  g.beginPath();
+  if (t.k === 0) g.arc(x, y, r, 0, 7);
+  else if (t.k === 1) g.roundRect(x - r * .9, y - r * .9, 1.8 * r, 1.8 * r, 2.5);
+  else { star(r).forEach(([a, b], i) => i ? g.lineTo(x + a, y + b) : g.moveTo(x + a, y + b)); g.closePath(); }
+  g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = css('ring'); g.stroke();
+  g.fillStyle = css(['blue', 'orange', 'star'][t.k]); g.fill();
+}
+const pixel = (t, view, W, H) => { const [a, b, c, d] = view; return [(t.x - a) / (b - a) * W, (d - t.y) / (d - c) * H]; };
+
+// ---- the small world: every kind is a round cloud, its middle drawn from N(0, 2.5 squared), its toys one unit around it
+const shares = [[0, 'none', 'Neither never appears, however far you go from the toys. No evidence can move a belief that starts at zero.'],
+  [1e-6, '1 in a million', 'Almost nothing, and yet the far corners turn. Distance can now overrule habit.'],
+  [1e-3, '1 in 1,000', 'The two islands start to show.'], [.01, '1 in 100', 'Still rare, and the islands have clear shores.'],
+  [.1, '1 in 10', 'A toy now has to look like its pile to be let in.'], [1, 'all of them', 'This is how I trained. The shores close in on the piles.']];
+const world = { view: [-9, 9, -6.75, 6.75], toys: [[-3.0, 2.2], [-2.0, 1.1], [-3.6, 1.0], [-2.5, .3], [-1.5, 2.0], [-2.3, 2.9], [-3.1, 1.6], [-1.7, .9]].map(([x, y]) => ({ x, y, k: 0 }))
+  .concat([[2.2, -.6], [1.4, -1.5], [2.9, -1.4], [1.9, -2.4], [3.1, -2.2], [1.1, -.8], [2.4, -1.7], [2.0, -.1]].map(([x, y]) => ({ x, y, k: 1 }))) };
+function formula() {
+  const [share, name, means] = shares[+$('share').value], w = 96, h = 72, p = new Float32Array(3 * w * h), [a, b, c, d] = world.view;
+  const kinds = [0, 1].map(k => { const mine = world.toys.filter(t => t.k === k), n = mine.length + 1 / 6.25; return { x: mine.reduce((s, t) => s + t.x, 0) / n, y: mine.reduce((s, t) => s + t.y, 0) / n, v: 1 + 1 / n, prior: (1 - share / 3) / 2 }; });
+  kinds.push({ x: 0, y: 0, v: 1 + 6.25, prior: share / 3 });
+  for (let i = 0; i < w * h; i++) {
+    const x = a + (b - a) * (i % w) / (w - 1), y = d - (d - c) * Math.floor(i / w) / (h - 1);
+    const z = kinds.map(q => Math.log(q.prior) - Math.log(q.v) - ((x - q.x) ** 2 + (y - q.y) ** 2) / (2 * q.v)), top = Math.max(...z), e = z.map(v => Math.exp(v - top)), sum = e[0] + e[1] + e[2];
+    for (let k = 0; k < 3; k++) p[3 * i + k] = e[k] / sum;
+  }
+  $('share-says').textContent = name; $('share-means').textContent = means;
+  paint($('formula'), { w, h, p }, world.view, ['', ''], world.toys, false);
+}
+$('share').oninput = formula;
+
+// ---- the test on real tables
+{
+  const m = data.results.means, two = v => v.toFixed(2), step = (a, b) => `from ${two(m[a].auroc)} to ${two(m[b].auroc)}`;
+  $('word-score').textContent = `Picking out newcomers in the real tables below, the line takes it ${step('baseline-slices', 'neither-slices')}. After practice on my tables, ${step('baseline', 'neither')}.`;
+  const r = data.results, order = Object.entries(r.auroc).sort((a, b) => b[1].neither - a[1].neither), low = Math.min(.45, ...order.map(e => e[1].baseline)), at = v => 100 * (v - low) / (1 - low) + '%';
+  $('tables-title').textContent = r.ahead === r.tables ? `Better on all ${r.tables} real tables` : `Better on ${r.ahead} of ${r.tables} real tables`;
+  const where = p => r[p + '_scores'];
+  $('where').textContent = `Nearly all of the gain comes from newcomers that lie beyond the two known kinds (${two(where('beyond').baseline.auroc)} to ${two(where('beyond').neither.auroc)}). Between them the baseline's doubt was a good clue already (${two(where('between').baseline.auroc)} and ${two(where('between').neither.auroc)}).`;
+  $('misses').textContent = `On these tables it still misses ${100 - Math.round(100 * m.neither.caught)} of 100 newcomers, and it calls ${Math.round(100 * m.neither.false_alarm)} of 100 rows of a known kind "neither".`;
+  $('rows').innerHTML = order.map(([name, v]) => { const best = Math.max(v['nearest neighbour'], v.Mahalanobis), a = Math.min(v.baseline, v.neither), b = Math.max(v.baseline, v.neither);
+    return `<div class="row"><b>${name.replace(/[-_]/g, ' ')}</b><div class="track" style="background-position:${at(.5)}"><u style="left:${at(a)};width:calc(${at(b)} - ${at(a)})"></u><i class="tick" style="left:${at(best)}"></i><i class="ring" style="left:${at(v.baseline)}"></i><i class="full" style="left:${at(v.neither)}"></i></div><output>${v.baseline.toFixed(2)} to ${v.neither.toFixed(2)}</output></div>`; }).join('')
+    + `<div class="row scale"><b></b><div class="track"><span style="left:${at(.5)}">coin flip</span><span style="left:100%;transform:translate(-100%,-50%)">perfect</span></div><output></output></div>`;
+  if (r.big) {
+    $('big-count').textContent = r.big.count;
+    $('bars').innerHTML = [['TabPFN-4', 'plain'], ['Baseline nanoTabPFN', 'baseline'], ['nanoTabPFN, one line changed', 'neither'], ['TabPFN-4 with 40 made-up strangers', 'strangers']].map(([name, k]) => {
+      const v = Math.round(100 * r.big[k].sure_and_wrong); return `<div class="${k === 'neither' ? 'mine' : ''}"><b>${name}<span>${v}%</span></b><div style="width:${v}%"></div></div>`; }).join('');
+  }
+}
+
+// ---- hands
+let held = null, before = null;
+function place(c, e) {
+  const box = c.getBoundingClientRect(), [a, b, u, d] = now.view, px = Math.max(8, Math.min(box.width - 8, e.clientX - box.left)), py = Math.max(8, Math.min(box.height - 8, e.clientY - box.top));
+  return { px, py, W: box.width, H: box.height, x: a + (b - a) * px / box.width, y: d - (d - u) * py / box.height };
+}
+let frame = 0;
+function moved(t) { cancelAnimationFrame(frame); frame = requestAnimationFrame(t.k === 2 ? judge : learn); }  // at most once per frame
+for (const name of maps) {
+  const c = $(name);
+  c.addEventListener('pointerdown', e => {
+    const at = place(c, e);
+    let best = 24;
+    held = null;
+    for (const t of [...known, ...strangers]) { const [x, y] = pixel(t, now.view, at.W, at.H), d = Math.hypot(x - at.px, y - at.py) - (t.k === 2 ? 6 : 0); if (d < best) { best = d; held = t; } }
+    before = copy();
+    if (!held) {
+      const k = +document.querySelector('[name=add]:checked').value;
+      if (k < 2 && known.length >= 60) return;
+      held = { x: at.x, y: at.y, k };
+      (k === 2 ? strangers : known).push(held);
+      moved(held);
+    }
+    c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing';
+  });
+  c.addEventListener('pointermove', e => { if (!held || !c.hasPointerCapture(e.pointerId)) return; const at = place(c, e); held.x = at.x; held.y = at.y; moved(held); });
+  for (const end of ['pointerup', 'pointercancel']) c.addEventListener(end, () => { if (before && JSON.stringify(before) !== JSON.stringify(copy())) history.push(before); before = held = null; c.style.cursor = ''; });
+  c.addEventListener('keydown', e => {
+    const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (!by || !strangers.length) return;
+    e.preventDefault();
+    const [a, b, u, d] = now.view, t = strangers.at(-1);
+    t.x = Math.max(a, Math.min(b, t.x + by[0] * (b - a) / 50)); t.y = Math.max(u, Math.min(d, t.y + by[1] * (d - u) / 40));
+    judge();
+  });
+}
+$('undo').onclick = () => { const last = history.pop(); if (last) { ({ known, strangers } = last); learn(); } };
+$('again').onclick = () => open(+$('example').value);
+$('example').onchange = e => open(+e.target.value);
+const redraw = () => { colours(); draw(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+new ResizeObserver(draw).observe($('baseline'));
+document.fonts.ready.then(draw);
+colours();
+open(0);
+document.body.dataset.ready = '';
+get('neither-slices.bin', 'arrayBuffer').then(w => loadNano(wasm, data.neither, w)).then(m => {
+  models.push(m); fields.push(null); names.push('sliced');
+  new IntersectionObserver(([e]) => { if (e.isIntersecting !== third) { third = e.isIntersecting; if (third) learn(); } }).observe($('sliced'));
+});
+</script>
+</body>
+</html>
