@@ -149,7 +149,7 @@ i.ring,i.full{width:15px;height:15px;border-radius:50%;flex:none}i.ring{border:3
       <li>A simple distance check picks out newcomers about as well. What the network adds is a probability for each answer, with no threshold to set.</li>
       <li>It knows two kinds at a time, and it practised on tables with at most ten columns and sixty labelled rows. It is a teaching model.</li>
     </ul>
-    <p>Everything on this page runs in your browser: 487,000 numbers per model, and a forward pass in 200 lines of C. <a href="https://github.com/pavanailabs/TabPFN-Door22">Code, weights, test plan and report</a>.</p>
+    <p>Everything on this page runs in your browser: 487,000 numbers per model, and a forward pass in 200 lines of C. <a href="https://github.com/pavanailabs/TabPFN-Door22">Code, weights, test plan and report</a>. Data: Palmer Penguins (CC0), <a href="https://archive.ics.uci.edu/dataset/53/iris">Iris</a> and <a href="https://archive.ics.uci.edu/dataset/102/thyroid+disease">Thyroid Disease</a> from the UCI Machine Learning Repository (CC BY 4.0).</p>
   </section>
 </main>
 <script type="module">
@@ -184,7 +184,7 @@ function open(i) {
   strangers = now.new.map(([x, y]) => ({ x, y, k: 2 }));
   history = [];
   now.known.forEach((n, k) => $('name-' + k).textContent = n);
-  $('note').textContent = now.table === 'thyroid tests' ? 'These are real patients, seen through two of their five blood tests. This is a teaching model, not a medical tool.' : '';
+  $('note').textContent = now.table === 'thyroid tests' ? 'These are real patients, seen through two of their five blood tests: the test table with the largest gain. This is a teaching model, not a medical tool.' : '';
   $('name-2').textContent = now.newcomer[0].toUpperCase() + now.newcomer.slice(1);
   learn();
 }
