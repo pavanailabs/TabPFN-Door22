@@ -39,6 +39,24 @@ The same split for practice on the cookbook's kind of table: between the known k
 
 A third of the new rows are newcomers here. If fewer than 6.4% of them were, the baseline, which never says "neither", would give more right answers than the changed model.
 
+## The table with the largest gain: iris
+
+| labelled | newcomer | it lies | AUROC, baseline | AUROC, neither | the baseline calls them | and is at least this sure | the changed model calls them | sure and wrong | false alarms |
+|---|---|---|---:|---:|---|---:|---|---:|---:|
+| Iris-setosa and Iris-versicolor | Iris-virginica | beyond | 0.675 | 0.947 | Iris-versicolor 100.0% | 94.7% | Iris-versicolor 47.4%, neither 52.6% | 14.8% | 0.9% |
+| Iris-setosa and Iris-virginica | Iris-versicolor | between | 0.932 | 0.961 | Iris-setosa 6.0%, Iris-virginica 94.0% | 51.7% | Iris-virginica 46.8%, neither 53.2% | 9.4% | 1.5% |
+| Iris-versicolor and Iris-virginica | Iris-setosa | beyond | 0.574 | 1.000 | Iris-versicolor 100.0% | 93.7% | neither 100.0% | 0.0% | 8.6% |
+
+The last three columns are the changed model's. All ten draws and all seeds.
+
+TabPFN-4 was asked about the first draw of each, as it is and with 40 made-up strangers in its table:
+
+| newcomer | TabPFN-4 calls them | and is at least this sure | with strangers it calls them | sure and wrong |
+|---|---|---:|---|---:|
+| Iris-virginica | Iris-versicolor 10 of 10 | 99.8% | Iris-versicolor 1 of 10, neither 9 of 10 | 0 of 10 |
+| Iris-versicolor | Iris-virginica 10 of 10 | 85.7% | Iris-virginica 5 of 10, neither 5 of 10 | 3 of 10 |
+| Iris-setosa | Iris-versicolor 10 of 10 | 97.8% | neither 10 of 10 | 0 of 10 |
+
 ## The full-size TabPFN-4 on the same questions
 
 24 questions, one draw each.

@@ -41,6 +41,24 @@ The same split for practice on the cookbook's kind of table: between the known k
 
 A third of the new rows are newcomers here. If fewer than 11.1% of them were, the baseline, which never says "neither", would give more right answers than the changed model.
 
+## The table with the largest gain: thyroid-new
+
+| labelled | newcomer | it lies | AUROC, baseline | AUROC, neither | the baseline calls them | and is at least this sure | the changed model calls them | sure and wrong | false alarms |
+|---|---|---|---:|---:|---|---:|---|---:|---:|
+| normal and overactive | underactive | beyond | 0.495 | 0.983 | normal 100.0% | 97.0% | normal 6.6%, neither 93.4% | 0.4% | 8.9% |
+| normal and underactive | overactive | beyond | 0.576 | 0.920 | normal 100.0% | 68.5% | normal 27.4%, neither 72.6% | 3.2% | 8.1% |
+| overactive and underactive | normal | between | 0.995 | 0.901 | overactive 54.4%, underactive 45.6% | 50.1% | overactive 49.4%, underactive 30.4%, neither 20.2% | 11.8% | 0.9% |
+
+The last three columns are the changed model's. All ten draws and all seeds.
+
+TabPFN-4 was asked about the first draw of each, as it is and with 40 made-up strangers in its table:
+
+| newcomer | TabPFN-4 calls them | and is at least this sure | with strangers it calls them | sure and wrong |
+|---|---|---:|---|---:|
+| underactive | normal 10 of 10 | 99.2% | normal 1 of 10, neither 9 of 10 | 0 of 10 |
+| overactive | normal 10 of 10 | 97.7% | normal 2 of 10, neither 8 of 10 | 0 of 10 |
+| normal | overactive 2 of 10, underactive 8 of 10 | 76.8% | overactive 4 of 10, underactive 6 of 10 | 3 of 10 |
+
 ## The full-size TabPFN-4 on the same questions
 
 87 questions, one draw each.

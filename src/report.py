@@ -18,6 +18,7 @@ COLUMNS = {"auroc": "AUROC, newcomers", "right": "right answers", "certainty": "
 NAMES = {"neither": "**neither**", "baseline-unsure": 'baseline, "neither" when in doubt', "baseline-third": "baseline, its third output",
          "baseline-slices": "baseline, cookbook's kind of table", "neither-slices": "neither, cookbook's kind of table",
          "cookbook": "the cookbook's own model, its doubt", "cookbook-third": "the cookbook's own model, its third output"}
+CALLED = {"thyroid-new": {"1": "normal", "2": "overactive", "3": "underactive"}}  # OpenML has the numbers, UCI's new-thyroid.names the words
 BIG, TOLD = "TabPFN-4", "TabPFN-4 with 40 made-up strangers"
 
 
@@ -104,6 +105,27 @@ def expectations(d, big):
     return lines, n, place
 
 
+def up_close(which, d, t, tasks, saved):
+    """The table with the largest gain, task by task: what the two models call the newcomers."""
+    name, rows = (t.neither - t.baseline).idxmax(), []
+    each = d[(d.table == name) & d.method.isin(["baseline", "neither"])].groupby(["a", "b", "c", "method"])[list(COLUMNS)].mean()
+    for j in tasks.index[tasks.table == name]:
+        q, new = tasks.loc[j], saved["kind"][j] == 2
+        words = [CALLED.get(name, {}).get(str(k), str(k)) for k in (q.known_a, q.known_b, q.newcomer)]
+        row = {"known": words[:2], "newcomer": words[2], "place": "between" if 0 < q.along < 1 else "beyond"}
+        for a in ("baseline", "neither"):
+            p = np.stack([softmax(saved[k][j].astype(np.float64))[new] for k in saved.files if arm(k) == f"model/{a}"])
+            row[a] = each.loc[(q.a, q.b, q.c, a)].to_dict() | {"calls": [(p.argmax(-1) == k).mean() for k in range(3)], "least_sure": p.max(-1).min()}
+        for a, file in (("plain", "tabpfn4"), ("strangers", "tabpfn4-strangers")):
+            if Path(f"{ANSWERS}/{file}-{which}.csv").exists():
+                g = pd.read_csv(f"{ANSWERS}/{file}-{which}.csv")
+                p = g[(g[["openml_id", "a", "b", "c"]] == q[["openml_id", "a", "b", "c"]]).all(axis=1) & (g.kind == 2)][["p_a", "p_b", "p_neither"]].to_numpy()
+                if len(p):
+                    row[a] = {"calls": [int((p.argmax(1) == k).sum()) for k in range(3)], "least_sure": p.max(1).min(), "sure_and_wrong": int((p[:, :2].max(1) > 0.9).sum()), "asked": len(p)}
+        rows.append(row)
+    return name, rows
+
+
 def same_questions(which, tasks, saved):
     """TabPFN-4 and everyone else on the questions that TabPFN-4 was asked: the first draw of some tasks."""
     where = {key: j for j, key in enumerate(zip(tasks.openml_id, tasks.a, tasks.b, tasks.c))}
@@ -138,7 +160,8 @@ if __name__ == "__main__":
     d = every_method(which)
     d["run"], d["method"] = d.method, d.method.map(arm)
     d["place"] = np.where(d.along.between(0, 1), "between", "beyond")
-    big, asked = same_questions(which, pd.read_csv(f"{ANSWERS}/{which}-tasks.csv"), np.load(f"{ANSWERS}/{which}.npz"))
+    asked_about, saved = pd.read_csv(f"{ANSWERS}/{which}-tasks.csv"), np.load(f"{ANSWERS}/{which}.npz")
+    big, asked = same_questions(which, asked_about, saved)
     lines, numbers, place = expectations(d, big)
     t, seeds = by_table(d, "auroc"), d[d.method == "neither"].run.nunique()
     one = d[d.method == "nearest neighbour"]  # one line per task
@@ -188,6 +211,23 @@ if __name__ == "__main__":
     numbers["break_even"] = lost / (lost + won)
     out += ["", f"A third of the new rows are newcomers here. If fewer than {percent(numbers['break_even'])} of them were, the baseline, which never "
             "says \"neither\", would give more right answers than the changed model."]
+
+    name, rows = up_close(which, d, t, asked_about, saved)
+    numbers["up_close"] = {"table": name, "tasks": rows}
+    out += ["", f"## The table with the largest gain: {name}", "",
+            "| labelled | newcomer | it lies | AUROC, baseline | AUROC, neither | the baseline calls them | and is at least this sure | the changed model calls them | sure and wrong | false alarms |",
+            "|---|---|---|---:|---:|---|---:|---|---:|---:|"]
+    for r in rows:
+        calls = {a: ", ".join(f"{word} {percent(share)}" for word, share in zip((*r["known"], "neither"), r[a]["calls"]) if share > 0) for a in ("baseline", "neither")}
+        out.append(f"| {' and '.join(r['known'])} | {r['newcomer']} | {r['place']} | {r['baseline']['auroc']:.3f} | {r['neither']['auroc']:.3f} | {calls['baseline']} | "
+                   f"{percent(r['baseline']['least_sure'])} | {calls['neither']} | {percent(r['neither']['sure_and_wrong'])} | {percent(r['neither']['false_alarm'])} |")
+    out += ["", "The last three columns are the changed model's. All ten draws and all seeds."]
+    if all("strangers" in r for r in rows):
+        out += ["", "TabPFN-4 was asked about the first draw of each, as it is and with 40 made-up strangers in its table:", "",
+                "| newcomer | TabPFN-4 calls them | and is at least this sure | with strangers it calls them | sure and wrong |", "|---|---|---:|---|---:|"]
+        for r in rows:
+            calls = {a: ", ".join(f"{word} {n} of {r[a]['asked']}" for word, n in zip((*r["known"], "neither"), r[a]["calls"]) if n) for a in ("plain", "strangers")}
+            out.append(f"| {r['newcomer']} | {calls['plain']} | {percent(r['plain']['least_sure'])} | {calls['strangers']} | {r['strangers']['sure_and_wrong']} of {r['strangers']['asked']} |")
 
     if big is not None:
         out += ["", "## The full-size TabPFN-4 on the same questions", "", f"{asked} questions, one draw each.", "",
