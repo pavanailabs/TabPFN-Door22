@@ -17,7 +17,7 @@
 | local outlier factor | 0.868 | 75.9% |  | 91.3% |  | 3.2% | 45.1% |  |
 | isolation forest | 0.854 | 68.3% |  | 57.3% |  | 39.3% | 90.3% |  |
 
-"Its third output" is the probability a baseline gives to an answer that was never right, or hardly ever, while it practised. It stays close to zero, but its order says something. Against it the changed model gains +0.132 [+0.095, +0.165] AUROC.
+"Its third output" is the probability a baseline gives to an answer that was never right, or hardly ever, while it practised. It stays close to zero, but its order says something. Against it the changed model gains +0.132 [+0.095, +0.165] AUROC. Against the third output of the cookbook's own model it gains +0.150 [+0.067, +0.247], ahead on 5 of 5 tables.
 
 ## What I expected, and what happened
 

@@ -152,8 +152,19 @@ if __name__ == "__main__":
            + ". Every table counts equally. Brackets hold 95% intervals, from resampling the tables 10,000 times. "
            "AUROC: 0.5 is a coin flip, 1 is perfect. Made by `src/report.py` from `results/answers/`.", "", *table(average(d, main)), "",
            "\"Its third output\" is the probability a baseline gives to an answer that was never right, or hardly ever, while it "
-           f"practised. It stays close to zero, but its order says something. Against it the changed model gains {said(numbers['third'])} AUROC.", "",
-           "## What I expected, and what happened", "", *lines, ""]
+           f"practised. It stays close to zero, but its order says something. Against it the changed model gains {said(numbers['third'])} AUROC."]
+    if "cookbook-third" in t:
+        numbers["cookbook_third"] = {"auroc": gain(d, "auroc", b="cookbook-third"), "ahead": int((t.neither > t["cookbook-third"]).sum())}
+        out[-1] += f" Against the third output of the cookbook's own model it gains {said(numbers['cookbook_third']['auroc'])}, ahead on {numbers['cookbook_third']['ahead']} of {len(t)} tables."
+    out += ["", "## What I expected, and what happened", "", *lines, ""]
+    if which == "test" and Path(f"{ANSWERS}/dropped.npz").exists():
+        two = every_method("dropped")
+        two = by_table(two.assign(method=two.method.map(arm)), "auroc")
+        both = pd.concat([t, two])[["baseline", "neither"]]
+        numbers["with_dropped"] = {"auroc": interval(both.neither - both.baseline), "ahead": int((both.neither > both.baseline).sum()), "tables": len(both)}
+        out += [f"The first plan had two more tables. I took them out before the test, because their kinds were computed from their own columns. "
+                f"Scored afterwards, the baseline and the changed model get " + " and ".join(f"{v.baseline:.3f} and {v.neither:.3f} on {k}" for k, v in two.iterrows())
+                + f". With them the first gain would be {said(numbers['with_dropped']['auroc'])}, ahead on {numbers['with_dropped']['ahead']} of {len(both)} tables.", ""]
 
     show = ["baseline", "neither", "nearest neighbour", "Mahalanobis"]
     out += ["| AUROC, by where the newcomer lies | tasks | " + " | ".join(show) + " | baseline, sure and wrong | neither, sure and wrong |",

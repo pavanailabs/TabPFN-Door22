@@ -1,6 +1,6 @@
 """Ask every model and every rival the same questions about real tables and save the answers.
 
-    python src/evaluate.py development|test weights/*.pt
+    python src/evaluate.py development|test|dropped weights/*.pt
 
 A question is one task (kinds a and b are known, kind c turns up later) and one random draw of
 rows. Everything src/report.py needs ends up in results/answers/. Answers already there from models
@@ -21,6 +21,7 @@ from realdata import draw, load, tasks
 from score import load_model, predict, rivals
 
 DRAWS = 10
+DROPPED = [1508, 1525]  # in the first test plan, taken out before the test: see tables.csv
 
 
 def whereabouts(x, y, task):
@@ -50,14 +51,15 @@ def ask(openml_id, name, task, models, with_rivals):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("which", choices=["development", "test"])
+    parser.add_argument("which", choices=["development", "test", "dropped"])
     parser.add_argument("weights", nargs="*", type=Path)
     parser.add_argument("--jobs", type=int, default=12)
     parser.add_argument("--cookbook", action="store_true", help="add the cookbook's own model (run src/course.py first)")
     args = parser.parse_args()
     out = Path("results/answers")
     out.mkdir(parents=True, exist_ok=True)
-    tables = pd.read_csv("tables.csv").query("use == @args.which")
+    tables = pd.read_csv("tables.csv")
+    tables = tables[tables.openml_id.isin(DROPPED) if args.which == "dropped" else tables.use == args.which]
     models = {path.stem: load_model(path)[0] for path in args.weights}
     if args.cookbook:
         models["cookbook"] = cookbook_model()

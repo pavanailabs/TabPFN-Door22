@@ -17,7 +17,7 @@
 | local outlier factor | 0.742 | 65.4% |  | 79.8% |  | 7.2% | 36.6% |  |
 | isolation forest | 0.712 | 58.7% |  | 54.8% |  | 36.9% | 66.5% |  |
 
-"Its third output" is the probability a baseline gives to an answer that was never right, or hardly ever, while it practised. It stays close to zero, but its order says something. Against it the changed model gains +0.069 [+0.045, +0.093] AUROC.
+"Its third output" is the probability a baseline gives to an answer that was never right, or hardly ever, while it practised. It stays close to zero, but its order says something. Against it the changed model gains +0.069 [+0.045, +0.093] AUROC. Against the third output of the cookbook's own model it gains +0.058 [+0.032, +0.086], ahead on 13 of 16 tables.
 
 ## What I expected, and what happened
 
@@ -27,6 +27,8 @@
 4. The changed model against nearest neighbour +0.019 [-0.001, +0.037] AUROC and +2.2 [+0.4, +4.1] points of right answers; against Mahalanobis +0.011 [-0.003, +0.028] AUROC and +1.9 [+0.1, +4.1] points of right answers. **As expected.**
 5. The same line on the cookbook's kind of practice table: +0.007 [-0.023, +0.038] AUROC. My tables add +0.090 [+0.055, +0.123] to that. **As expected.**
 6. TabPFN-4 is sure and wrong about 47.6% of the newcomers, with 40 made-up strangers in its table 27.1%. AUROC +0.066 [+0.029, +0.109]. **Not as expected.**
+
+The first plan had two more tables. I took them out before the test, because their kinds were computed from their own columns. Scored afterwards, the baseline and the changed model get 0.460 and 0.865 on user-knowledge and 0.806 and 0.939 on wall-robot-navigation. With them the first gain would be +0.116 [+0.083, +0.159], ahead on 18 of 18 tables.
 
 | AUROC, by where the newcomer lies | tasks | baseline | neither | nearest neighbour | Mahalanobis | baseline, sure and wrong | neither, sure and wrong |
 |---|---:|---:|---:|---:|---:|---:|---:|
