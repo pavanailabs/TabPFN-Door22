@@ -1,4 +1,4 @@
-"""Draw the figures for the README into figures/.   python src/figures.py [penguins practice tables share bayes tabpfn4]"""
+"""Draw the figures for the README into figures/.   python src/figures.py [penguins patients practice tables share bayes tabpfn4]"""
 
 import json
 import re
@@ -42,9 +42,9 @@ def paint(ax, p, view, known, labels, new=None, w=160, h=120):
         s.set_visible(False)
 
 
-def first_example():
-    """The demo's first real example: Adelie and Chinstrap penguins are labelled, then Gentoos arrive."""
-    e = json.loads(Path("docs/data.json").read_text())["examples"][0]
+def first_example(table="penguins"):
+    """The demo's first example from a table. Penguins: Adelies and Chinstraps are labelled, then Gentoos arrive."""
+    e = next(e for e in json.loads(Path("docs/data.json").read_text())["examples"] if e["table"] == table)
     rows, new = [np.array(r) for r in e["rows"]], np.array(e["new"])
     known, labels = np.concatenate(rows), np.repeat([0, 1], [len(r) for r in rows])
     low, high = np.vstack([known, new]).min(0), np.vstack([known, new]).max(0)
@@ -52,9 +52,9 @@ def first_example():
     return known, labels, new, (low[0] - edge[0], high[0] + edge[0], low[1] - edge[1], high[1] + edge[1]), e
 
 
-def two_maps(name, titles, answers, marks=(), size=(160, 120)):
-    """Side by side: what two models make of the penguins. An answer holds the 20 Gentoos first, then the grid."""
-    known, labels, new, view, e = first_example()
+def two_maps(name, titles, answers, marks=(), size=(160, 120), table="penguins"):
+    """Side by side: what two models make of an example. An answer holds the 20 newcomers first, then the grid."""
+    known, labels, new, view, e = first_example(table)
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.9), gridspec_kw={"wspace": 0.04})
     for ax, title, p, extra in zip(axes, titles, answers, marks or (None, None)):
         first = p[: len(new)]
@@ -66,7 +66,7 @@ def two_maps(name, titles, answers, marks=(), size=(160, 120)):
         ax.set_title(f"says neither: {none} of {len(new)}" if none else f"sure and wrong: {sure} of {len(new)}", fontsize=14, loc="right")
         ax.set_xlabel(e["axes"][0])
     axes[0].set_ylabel(e["axes"][1])
-    legend = [("o", BLUE, 10, f"{e['known'][0]}, labelled"), ("s", ORANGE, 9, f"{e['known'][1]}, labelled"), ("*", STAR, 15, f"{e['newcomer']}, never labelled")]
+    legend = [("o", BLUE, 10, f"{e['known'][0]}, labelled"), ("s", ORANGE, 9, f"{e['known'][1]}, labelled"), ("*", STAR, 15, f"{e['newcomer'].capitalize()}, never labelled")]
     if marks:
         legend.append(("X", "#8f8f8a", 8, 'made-up row, labelled "neither"'))
     handles = [plt.Line2D([], [], marker=m, color=c, markersize=z, linestyle="", markeredgecolor="white", label=label) for m, c, z, label in legend]
@@ -74,13 +74,17 @@ def two_maps(name, titles, answers, marks=(), size=(160, 120)):
     save(fig, name)
 
 
-def penguins():
+def penguins(table="penguins", name="penguins"):
     from score import load_model, predict
 
-    known, labels, new, view, _ = first_example()
+    known, labels, new, view, _ = first_example(table)
     rows = np.vstack([known, new, grid(view)])[None]
-    two_maps("penguins", ("Baseline nanoTabPFN", "One line changed"),
-             [predict(load_model(f"weights/{arm}-0.pt")[0], rows, labels[None])[0] for arm in ("baseline", "neither")])
+    two_maps(name, ("Baseline nanoTabPFN", "One line changed"),
+             [predict(load_model(f"weights/{arm}-0.pt")[0], rows, labels[None])[0] for arm in ("baseline", "neither")], table=table)
+
+
+def patients():
+    penguins("thyroid tests", "patients")
 
 
 def tabpfn4():
@@ -222,5 +226,5 @@ def save(fig, name):
 
 if __name__ == "__main__":
     plt.switch_backend("Agg")
-    for name in sys.argv[1:] or ("penguins", "practice", "tables", "share", "bayes", "tabpfn4"):
+    for name in sys.argv[1:] or ("penguins", "patients", "practice", "tables", "share", "bayes", "tabpfn4"):
         globals()[name]()
