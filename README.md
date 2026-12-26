@@ -3,7 +3,7 @@
 A nanoTabPFN that can say "neither". Entry for door 22 of the Advent of TabPFN-4, Train Your Own nanoTabPFN.
 
 **[Drag the star yourself](https://pavanailabs.github.io/TabPFN-Door22/)**, both models run in your browser ·
-[notebook that trains both](third_bin.ipynb)
+[3-minute video](https://youtu.be/sySllv8X4UA) · [notebook that trains both](third_bin.ipynb)
 
 Sprout's sorting machine has a bin for balls and a bin for blocks. Then a star turns up, and the machine says
 "block, 99% sure". Inside is a nanoTabPFN, a tiny neural network that reads a table in which some rows have a label
