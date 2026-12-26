@@ -154,9 +154,14 @@ if __name__ == "__main__":
            "## What I expected, and what happened", "", *lines, ""]
 
     show = ["baseline", "neither", "nearest neighbour", "Mahalanobis"]
-    out += ["| AUROC, by where the newcomer lies | tasks | " + " | ".join(show) + " |", "|---|---:|" + "---:|" * len(show)]
+    out += ["| AUROC, by where the newcomer lies | tasks | " + " | ".join(show) + " | baseline, sure and wrong | neither, sure and wrong |",
+            "|---|---:|" + "---:|" * (len(show) + 2)]
     for p in ("between", "beyond"):
-        out.append(f"| {p} the known kinds | {(one.place == p).sum()} | " + " | ".join(f"{place[p][k].mean():.3f}" for k in show) + " |")
+        wrong = by_table(d[d.place == p], "sure_and_wrong").mean()
+        out.append(f"| {p} the known kinds | {(one.place == p).sum()} | " + " | ".join(f"{place[p][k].mean():.3f}" for k in show)
+                   + f" | {percent(wrong.baseline)} | {percent(wrong.neither)} |")
+        numbers[f"{p}_scores"] = {k: {"auroc": place[p][k].mean(), "sure_and_wrong": wrong[k]} for k in ("baseline", "neither")}
+    out += ["", "The two columns on the right were not planned. I added them after the test, to check the reason I gave for the second expectation."]
 
     if big is not None:
         out += ["", "## The full-size TabPFN-4 on the same questions", "", f"{asked} questions, one draw each.", "",

@@ -28,10 +28,12 @@
 5. The same line on the cookbook's kind of practice table: -0.077 [-0.157, +0.002] AUROC. My tables add +0.232 [+0.152, +0.324] to that. **As expected.**
 6. TabPFN-4 is sure and wrong about 72.2% of the newcomers, with 40 made-up strangers in its table 18.2%. AUROC +0.093 [+0.031, +0.154]. **As expected.**
 
-| AUROC, by where the newcomer lies | tasks | baseline | neither | nearest neighbour | Mahalanobis |
-|---|---:|---:|---:|---:|---:|
-| between the known kinds | 10 | 0.846 | 0.906 | 0.875 | 0.902 |
-| beyond the known kinds | 14 | 0.690 | 0.925 | 0.915 | 0.932 |
+| AUROC, by where the newcomer lies | tasks | baseline | neither | nearest neighbour | Mahalanobis | baseline, sure and wrong | neither, sure and wrong |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| between the known kinds | 10 | 0.846 | 0.906 | 0.875 | 0.902 | 73.5% | 7.7% |
+| beyond the known kinds | 14 | 0.690 | 0.925 | 0.915 | 0.932 | 75.6% | 4.4% |
+
+The two columns on the right were not planned. I added them after the test, to check the reason I gave for the second expectation.
 
 ## The full-size TabPFN-4 on the same questions
 
